@@ -21,6 +21,7 @@ from Pipeline.pipelineConfig import OpenPipelineConfig
 from Pipeline.projectManager import ProjectManager
 from .text_utils import _u
 from .fbx_service import FBXExporter, add_fbx_menu
+from JointEdit.exp_inp_skinClusterIO import batch_load_json, batch_save_json
 
 try:
     from Pipeline.pipelineUtils import (
@@ -350,18 +351,40 @@ class OpSkinWeight(PathService):
         file_path = os.path.join(_path, '{}_ng.json'.format(selected[0]))
         export_to(file_path)
 
-    # @undo
     def import_ng(self, mode=1, *ages):
         selected = cmds.ls(sl=1)
         if selected:
             _path = os.path.join(self.skin_dir(), '{}_ng.json'.format(selected[0]))
             import_from(file_path=_path, mode=mode)
 
+    def _ensure_skin_dir(self):
+        _path = self.skin_dir()
+        if not os.path.exists(_path):
+            os.makedirs(_path)
+        return _path
+
+    def export_weights(self, *args):
+        if not batch_save_json:
+            raise RuntimeError(u"权重批量导出模块未加载")
+        selected = cmds.ls(sl=1) or []
+        if not selected:
+            raise RuntimeError(u"请先选择要导出权重的对象")
+        _path = self._ensure_skin_dir()
+        return batch_save_json(dirpath=_path)
+
+    @undo
+    def import_weights(self, *args):
+        if not batch_load_json:
+            raise RuntimeError(u"权重批量导入模块未加载")
+        _path = self._ensure_skin_dir()
+        return batch_load_json(dirpath=_path)
+
     def open_sk_path(self):
         if os.path.exists(self.skin_dir()):
             open_folder_in_explorer(self.skin_dir().replace("/", "\\"))
         else:
             self.ui.show_warning(u'错误', u'任务路径不存在:\n{}'.format(self.skin_dir()))
+
 
 class VersionContextMenu(PipelineContext):
 
@@ -486,6 +509,12 @@ class VersionContextMenu(PipelineContext):
         def _import_ng(mode=1):
             safe_run(lambda: self.ng_ops.import_ng(mode))
 
+        def _export_weights():
+            safe_run(lambda: self.ng_ops.export_weights())
+
+        def _import_weights():
+            safe_run(lambda: self.ng_ops.import_weights())
+
         list_widget = self.ui.version_list
         item = list_widget.itemAt(position)
 
@@ -516,22 +545,31 @@ class VersionContextMenu(PipelineContext):
             add_menu_label(menu, u'📋 功能区:', "red")
             set_fbx_action = menu.addAction(u'⚙ 设置FBX导出对象')
             menu.addSeparator()
-            add_menu_label(menu, u'📤 导入导出对象: {} > ng'.format(self.subtype), "red")
-            ng_exp_action = menu.addAction(u" 导出 ng")
-            ng_imp_action1 = menu.addAction(u" closestPoint导入")
-            ng_imp_action2 = menu.addAction(u" uvSpace导入")
-            ng_imp_action3 = menu.addAction(u" vertexId导入")
+            add_menu_label(menu, u'Skin: {}'.format(self.subtype), "red")
+            weight_exp_action = menu.addAction(u" 导出权重")
+            weight_imp_action = menu.addAction(u" 导入权重")
             menu.addSeparator()
+            add_menu_label(menu, u'NG Skin: {}'.format(self.subtype), "red")
+            ng_exp_action = menu.addAction(u" 导出 NG Skin")
+            ng_imp_menu = menu.addMenu(u" 导入 NG Skin")
+            ng_imp_action1 = ng_imp_menu.addAction(u" closestPoint")
+            ng_imp_action2 = ng_imp_menu.addAction(u" uvSpace")
+            ng_imp_action3 = ng_imp_menu.addAction(u" vertexId")
             ng_clean_action = menu.addAction(u" 清除场景ng节点")
             menu.addSeparator()
             sk_action = menu.addAction(u"📂 打开skin路径")
             if not self.subtype:
-                [_i.setEnabled(False) for _i in [ng_exp_action, ng_imp_action1, ng_imp_action2, ng_imp_action3, sk_action]]
+                [_i.setEnabled(False) for _i in [
+                    ng_exp_action, ng_imp_action1, ng_imp_action2, ng_imp_action3,
+                    weight_exp_action, weight_imp_action, sk_action
+                ]]
             set_fbx_action.triggered.connect(self.ui.set_fbx_export_objects)
             ng_exp_action.triggered.connect(_export_ng)
             ng_imp_action1.triggered.connect(lambda: _import_ng(1))
             ng_imp_action2.triggered.connect(lambda: _import_ng(2))
             ng_imp_action3.triggered.connect(lambda: _import_ng(3))
+            weight_exp_action.triggered.connect(_export_weights)
+            weight_imp_action.triggered.connect(_import_weights)
             ng_clean_action.triggered.connect(cleanup_scene_ng)
             sk_action.triggered.connect(self.ng_ops.open_sk_path)
 
