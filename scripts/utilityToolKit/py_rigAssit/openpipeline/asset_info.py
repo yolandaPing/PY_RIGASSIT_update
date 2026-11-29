@@ -9,3 +9,8 @@
 PROJECTS_XML = 'openPipeline_projects.xml'
 ENABLE_DESC_TIP = True
 ENABLE_MAYABATCH = True
+OBJECT_FOLD = {"chr": "Chr",
+                "Chr": "Chr",
+                "char": "Chr",
+                "prp": "Prp",
+                "Prp": "Prp"}

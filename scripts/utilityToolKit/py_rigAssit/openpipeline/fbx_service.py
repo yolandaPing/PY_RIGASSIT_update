@@ -26,8 +26,7 @@ logger = logging.getLogger(__name__)
 from ui_framework.core.qtCompat import *
 from Pipeline import file_operations as file_ops
 from .text_utils import _u
-from .asset_info import ENABLE_MAYABATCH
-
+from .asset_info import ENABLE_MAYABATCH, OBJECT_FOLD
 
 try:
     import maya.cmds as cmds
@@ -396,11 +395,7 @@ class FBXExporter(object):
             if not unreal_editor or not ue_project or not content:
                 raise RuntimeError(u'请先在 FBX 导出设置中填写完整的 UE 配置')
 
-            obj_fold = {"chr": "Chr",
-                        "Chr": "Chr",
-                        "char": "Chr",
-                        "prp": "Prp",
-                        "Prp": "Prp"}
+            obj_fold = OBJECT_FOLD
             asset_type = asset_type or self.asset_type
             asset = asset or self.asset
             if content and content != "None" and content != "none":
@@ -420,11 +415,7 @@ class FBXExporter(object):
             if not isinstance(ue_config, dict):
                 ue_config = {}
             content = ue_config.get('CONTENT', '') or ''
-            obj_fold = {"chr": "Chr",
-                        "Chr": "Chr",
-                        "char": "Chr",
-                        "prp": "Prp",
-                        "Prp": "Prp"}
+            obj_fold = OBJECT_FOLD
             asset_type = asset_type or self.asset_type
             asset = asset or self.asset
             if content and content != "None" and content != "none":

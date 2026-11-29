@@ -25,7 +25,7 @@ _widgets = Widgets()
 DEFAULT_UE_CONFIG = {
     'UnrealEditor': 'D:/UEProjects/MyProject/UnrealEngine/Engine/Binaries/Win64/UnrealEditor-Cmd.exe',
     'UE_PROJECT': 'D:/UEProjects/MyProject/MyProject.uproject',
-    'CONTENT': 'test/Assets'
+    'CONTENT': 'None'
 }
 
 
