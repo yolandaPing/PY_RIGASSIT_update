@@ -6,8 +6,30 @@ NUKE_EXPRESSION = 'nuke expression'
 HSCRIPT = 'houdini script'
 
 
+def get_maya_cmds():
+    """Return ``maya.cmds`` when running inside Maya, otherwise None."""
+    try:
+        from maya import cmds
+        return cmds
+    except ImportError:
+        return None
+
+
 def execute_code(language, code):
-    return EXECUTORS[language](code)
+    cmds = get_maya_cmds()
+    if cmds is None:
+        return EXECUTORS[language](code)
+
+    # A hotbox action usually runs several Maya commands in one go. Without a
+    # chunk, every single one becomes its own undo step and the user has to hit
+    # Ctrl+Z many times. Group the whole action into a single undo chunk so one
+    # undo reverts everything the button did. try/finally guarantees the chunk
+    # is closed even if the command raises, leaving the undo stack consistent.
+    cmds.undoInfo(openChunk=True, chunkName='Hotbox Designer')
+    try:
+        return EXECUTORS[language](code)
+    finally:
+        cmds.undoInfo(closeChunk=True)
 
 
 def execute_python(code):

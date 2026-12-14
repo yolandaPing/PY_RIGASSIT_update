@@ -126,23 +126,51 @@ class PYGeneralLayout(QtWidgets.QDialog):
 
     def __init__(self, parent=None):
         super(PYGeneralLayout, self).__init__(parent)
-
         self.setWindowTitle("General_mod")
         self.resize(420, 720)
         self.dispatcher = CommandDispatcher()
         self.init_ui()
 
 
-    def init_ui(self):
+    def _add_action_grids(self, section, specs):
+        """批量创建 GridButtons，统一连接到 run_action。
+        specs: [(group_id, columns), ...]
+        """
+        for group_id, columns in specs:
+            grid = GridButtons(group_id, columns)
+            grid.clicked.connect(self.run_action)
+            section.addWidget(grid)
 
+    @staticmethod
+    def _add_action_row(layout, specs, help_btn=None):
+        """按行创建动作按钮。specs: [(文本, 槽函数, 拉伸因子, 样式), ...]"""
+        buttons = []
+        for text, slot, stretch, style in specs:
+            btn = QtWidgets.QPushButton(text)
+            if style:
+                btn.setProperty(style, True)
+            btn.clicked.connect(slot)
+            layout.addWidget(btn, stretch)
+            buttons.append(btn)
+        if help_btn is not None:
+            layout.addWidget(help_btn)
+        return buttons
+
+    def _embedded_frame(self, title, widget, margins=(0, 0, 0, 0)):
+        """把已构建好的子控件包进一个可折叠面板。"""
+        frame = py_widgets.create_collapsible_frame(title)
+        layout = QtWidgets.QVBoxLayout()
+        layout.setContentsMargins(*margins)
+        layout.addWidget(widget)
+        frame.addLayout(layout)
+        return frame
+
+    def init_ui(self):
         main = QtWidgets.QVBoxLayout(self)
         main.setContentsMargins(4, 2, 4, 2)
-
         main.addWidget(py_widgets.create_title("General Dialog", 15, 30))
-
         scroll = QtWidgets.QScrollArea()
         scroll.setWidgetResizable(True)
-
         container = QtWidgets.QWidget()
         scroll_layout = QtWidgets.QVBoxLayout(container)
         scroll_layout.setContentsMargins(6, 0, 6, 0)
@@ -150,7 +178,6 @@ class PYGeneralLayout(QtWidgets.QDialog):
         main.addWidget(scroll)
         scroll_layout.addWidget(py_widgets.create_text(u"You can see how to use it on the button\n阁下可以在按钮上停留片刻看如何使用"))
         scroll_layout.addWidget(self.build_tabs())
-
         scroll_layout.addStretch()
         self.create_connection()
 
@@ -162,14 +189,9 @@ class PYGeneralLayout(QtWidgets.QDialog):
         layout.setContentsMargins(0, 0, 0, 0)
         self.tab_block = py_widgets.create_radiogroup(
             "",
-            [
-                (" General ", 1, None),
-                (" Mesh ", 2, None),
-                (" All Module", 3, None),
-            ],
+            [(" General ", 1, None), (" Mesh ", 2, None), (" All Module", 3, None)],
             default_id=1
         )
-
         layout.addWidget(self.tab_block)
         layout.addWidget(self.build_attribute_tab())
         layout.addWidget(self.build_mesh_tab())
@@ -179,28 +201,18 @@ class PYGeneralLayout(QtWidgets.QDialog):
         return frame
 
     def build_attribute_tab(self):
-
         self.attribute_page = QtWidgets.QWidget()
         lay = QtWidgets.QVBoxLayout(self.attribute_page)
         lay.setSpacing(2)
         lay.setContentsMargins(0, 0, 4, 0)
         sec0 = py_widgets.create_section("Quick")
-        node_grid = GridButtons("node_edit", 3)
-        global_grid = GridButtons("global_vis", 3)
-        node_grid.clicked.connect(self.run_action)
-        global_grid.clicked.connect(self.run_action)
-
+        self._add_action_grids(sec0, [("global_vis", 3), ("node_edit", 3)])
         sec2 = py_widgets.create_section("Attribute Edit")
-        grid0 = GridButtons("attribute_edit", 3)
-        grid0.clicked.connect(self.run_action)
-
+        self._add_action_grids(sec2, [("attribute_edit", 3)])
         sec3 = py_widgets.create_section("Data Import/Export")
         sec4 = py_widgets.create_section("Box")
-        data_grid = GridButtons("data_edit", 3)
-        data_grid.clicked.connect(self.run_action)
-
+        self._add_action_grids(sec3, [("data_edit", 3)])
         set_frame = py_widgets.create_collapsible_frame(u"Attribute Display/RotateOrder")
-
         layout = QtWidgets.QHBoxLayout()
         sec_vlock = py_widgets.create_section("Display and Lock:")
         sec_lh_vis = py_widgets.create_section(" ")
@@ -241,12 +253,8 @@ class PYGeneralLayout(QtWidgets.QDialog):
         ord_layout.addWidget(self.combo)
         layout_r.addLayout(lh_vis_layout)
         layout_r.addLayout(ord_layout)
-        layout.addWidget(sec_vlock )
+        layout.addWidget(sec_vlock)
         set_frame.addLayout(layout)
-        sec0.addWidget(global_grid)
-        sec0.addWidget(node_grid)
-        sec3.addWidget(data_grid)
-        sec2.addWidget(grid0)
         sec2.addLayout(layout_r)
         sec2.addWidget(set_frame)
         sec2.addWidget(edit_attribute_frame)
@@ -262,31 +270,16 @@ class PYGeneralLayout(QtWidgets.QDialog):
         return self.attribute_page
 
     def rename_container_lay(self):
-        frame = py_widgets.create_collapsible_frame(u"rename 重命名工具")
-        _layout = QtWidgets.QVBoxLayout()
-        _layout.setContentsMargins(0, 0, 0, 0)
-        rename_container = PYRenameQWidget(parent=self)
-        _layout.addWidget(rename_container.init_ui())
-        frame.addLayout(_layout)
-        return frame
+        return self._embedded_frame(
+            u"rename 重命名工具", PYRenameQWidget(parent=self).init_ui())
 
     def animCurve_convert_lay(self):
-        frame = py_widgets.create_collapsible_frame(u"animCurve convert")
-        _layout = QtWidgets.QVBoxLayout()
-        _layout.setContentsMargins(0, 0, 0, 0)
-        animCurve_convert = PYConvertQtWidgets(parent=self)
-        _layout.addWidget(animCurve_convert.init_ui())
-        frame.addLayout(_layout)
-        return frame
+        return self._embedded_frame(
+            u"animCurve convert", PYConvertQtWidgets(parent=self).init_ui())
 
     def edit_attribute_lay(self):
-        frame = py_widgets.create_collapsible_frame(u"LimitInformation 属性限制")
-        main_layout = QtWidgets.QVBoxLayout()
-        main_layout.setContentsMargins(0, 0, 0, 0)
         self.limit_ui = PYBoxLimitInformation()
-        main_layout.addWidget(self.limit_ui)
-        frame.addLayout(main_layout)
-        return frame
+        return self._embedded_frame(u"LimitInformation 属性限制", self.limit_ui)
 
     def add_attribute_lay(self):
         frame = py_widgets.create_collapsible_frame(u"Add Attribute 添加属性")
@@ -338,7 +331,9 @@ class PYGeneralLayout(QtWidgets.QDialog):
         py_widgets.separator(main_layout, True)
         main_layout.addLayout(name_layout)
         main_layout.addLayout(btn_layout)
-        self._attr_value_page.setEnabled(False),self.min_value_field.setEnabled(False),self.max_value_field.setEnabled(False),self.default_value_field.setEnabled(False)
+        for field in (self._attr_value_page, self.min_value_field,
+                      self.max_value_field, self.default_value_field):
+            field.setEnabled(False)
         self.value_cbx.stateChanged.connect(self._on_value_fields)
         frame.addLayout(main_layout)
         return frame
@@ -350,29 +345,23 @@ class PYGeneralLayout(QtWidgets.QDialog):
         lay.setSpacing(6)
 
         sec0 = py_widgets.create_section(u"快速编辑")
-        grid0 = GridButtons("mesh_edit", 3)
-        grid0.clicked.connect(self.run_action)
-        sec0.addWidget(grid0)
+        self._add_action_grids(sec0, [("mesh_edit", 3)])
 
         sec1 = py_widgets.create_section("Mesh Editor")
-        frame = py_widgets.create_collapsible_frame(u"Json导出模型")
+        frame = py_widgets.create_collapsible_frame(u"导出模型数据")
         layout = QtWidgets.QVBoxLayout()
         layout.setContentsMargins(4, 0, 4, 0)
         layout.setSpacing(4)
-        layout.addWidget(py_widgets.create_text(u" 模型数据导出导入 "))
+        layout.addWidget(py_widgets.create_text(u" 将模型以数据形式导出出去 "))
         btn_layout = QtWidgets.QHBoxLayout()
         uv_cbx = py_widgets.add_checkbox('Export UV?')
-        export_mesh_btn = QtWidgets.QPushButton(u'导出选中的模型')
-        import_mesh_data_btn = QtWidgets.QPushButton(u'导入数据生成模型')
-        mesh_help_btn = QtWidgets.QPushButton()
-        mesh_help_btn.setIcon(QtGui.QIcon(":\help.png"))
-        export_mesh_btn.setProperty("main", True)
-        import_mesh_data_btn.setProperty("main", True)
-        mesh_help_btn.setProperty("help", True)
-
-        btn_layout.addWidget(export_mesh_btn, 5)
-        btn_layout.addWidget(import_mesh_data_btn, 5)
-        btn_layout.addWidget(mesh_help_btn)
+        mesh_help_btn = py_widgets.help_button()
+        self._add_action_row(btn_layout, [
+            (u'导出选中的模型',
+             lambda: self.dispatcher.execute("Export Mesh Data", uv_cbx.isChecked()), 5, "main"),
+            (u'导入数据生成模型',
+             lambda: self.dispatcher.execute("Import Mesh Data"), 5, "main"),
+        ], mesh_help_btn)
         layout.addWidget(uv_cbx)
         layout.addLayout(btn_layout)
         frame.addLayout(layout)
@@ -383,8 +372,6 @@ class PYGeneralLayout(QtWidgets.QDialog):
         lay.addWidget(sec1)
 
         lay.addStretch()
-        export_mesh_btn.clicked.connect(lambda: self.dispatcher.execute("Export Mesh Data", uv_cbx.isChecked()))
-        import_mesh_data_btn.clicked.connect(lambda: self.dispatcher.execute("Import Mesh Data"))
         self.page_widget.setVisible(False)
         return self.page_widget
 
@@ -444,19 +431,12 @@ class PYGeneralLayout(QtWidgets.QDialog):
         main_layout.addWidget(group)
 
         btn_layout = QtWidgets.QHBoxLayout()
-        create_plane_btn = QtWidgets.QPushButton("Create Plane")
-        create_plane_btn.clicked.connect(self.create_plane_btn_cmd)
-        make_blsp_btn = QtWidgets.QPushButton("Make blendshapes")
-        make_blsp_btn.clicked.connect(self.make_blsp_btn_cmd)
-        help_btn = QtWidgets.QPushButton()
-        help_btn.setIcon(QtGui.QIcon(":\help.png"))
-        create_plane_btn.setProperty("main", True)
-        make_blsp_btn.setProperty("main", True)
-        help_btn.setProperty("help", True)
+        help_btn = py_widgets.help_button()
         help_btn.clicked.connect(self.show_split_help)
-        btn_layout.addWidget(create_plane_btn, 1)
-        btn_layout.addWidget(make_blsp_btn, 1)
-        btn_layout.addWidget(help_btn)
+        self._add_action_row(btn_layout, [
+            ("Create Plane", self.create_plane_btn_cmd, 1, "main"),
+            ("Make blendshapes", self.make_blsp_btn_cmd, 1, "main"),
+        ], help_btn)
         main_layout.addLayout(btn_layout)
         frame.addWidget(sec0)
         return frame
@@ -464,10 +444,8 @@ class PYGeneralLayout(QtWidgets.QDialog):
     def cut_mesh_lay(self):
         frame = py_widgets.create_collapsible_frame(u"切割模型")
         sec = py_widgets.create_section("Cut Mesh")
-        cut_grid = GridButtons("js_cutPlane", 2)
-        cut_grid.clicked.connect(self.run_action)
         sec.addWidget(py_widgets.create_text(u"选择需要切割的模型，创建cutPlane;阁下可以自行复制plan数量和调节位置"))
-        sec.addWidget(cut_grid)
+        self._add_action_grids(sec, [("js_cutPlane", 2)])
         frame.addWidget(sec)
         return frame
 
@@ -494,21 +472,17 @@ class PYGeneralLayout(QtWidgets.QDialog):
         self.vlock_apply_btn.clicked.connect(self.apply_attr_vis_lock)
 
     def _on_general_tab_block_toggled(self, btn_id):
-
-        if btn_id == 1:
-            self.attribute_page.show()
-            self.page_widget.hide()
-
-        elif btn_id == 2:
-            self.attribute_page.hide()
-            self.page_widget.show()
-        else:
-            self.attribute_page.show()
-            self.page_widget.show()
+        pages = ((1, self.attribute_page), (2, self.page_widget))
+        visible_ids = (btn_id,) if btn_id in (1, 2) else (1, 2)
+        for page_id, page in pages:
+            if page_id in visible_ids:
+                page.show()
+            else:
+                page.hide()
 
     def _on_value_fields(self, enabled):
-        self.min_value_field.setEnabled(enabled), self.max_value_field.setEnabled(
-            enabled), self.default_value_field.setEnabled(enabled)
+        for field in (self.min_value_field, self.max_value_field, self.default_value_field):
+            field.setEnabled(enabled)
 
     def _attr_block_toggled(self, btn_id):
         if btn_id == 1:
@@ -594,21 +568,14 @@ class PYGeneralLayout(QtWidgets.QDialog):
         self.dispatcher.execute("create attrs", datas)
 
     def apply_attr_vis_lock(self):
-        t_key = self.trans_vis_cb.isChecked()
-        t_lock = self.trans_lock_cb.isChecked()
-        r_key = self.rotate_vis_cb.isChecked()
-        r_lock = self.rotate_lock_cb.isChecked()
-        s_key = self.scale_vis_cb.isChecked()
-        s_lock = self.scale_lock_cb.isChecked()
-        v_key = self.vis_vis_cb.isChecked()
-        v_lock = self.vis_lock_cb.isChecked()
-
-        datas = {
-            "t_info": [t_key, t_lock],
-            "r_info": [r_key, r_lock],
-            "s_info": [s_key, s_lock],
-            "v_info": [v_key, v_lock],
-        }
+        datas = {}
+        for key, vis_cb, lock_cb in (
+            ("t_info", self.trans_vis_cb, self.trans_lock_cb),
+            ("r_info", self.rotate_vis_cb, self.rotate_lock_cb),
+            ("s_info", self.scale_vis_cb, self.scale_lock_cb),
+            ("v_info", self.vis_vis_cb, self.vis_lock_cb),
+        ):
+            datas[key] = [vis_cb.isChecked(), lock_cb.isChecked()]
         self.dispatcher.execute("apply attr vis lock", datas)
 
     def set_rotate_order(self, index):

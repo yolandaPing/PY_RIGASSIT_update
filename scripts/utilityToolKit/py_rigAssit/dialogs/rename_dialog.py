@@ -430,9 +430,7 @@ class PYRenameBox(PyouPersistentWindow):
         button_layout = QtWidgets.QHBoxLayout()
         check_scene_btn = QtWidgets.QPushButton(u"Check Scene Name 检查场景重名")
         check_scene_btn.setProperty("main", True)
-        help_btn = QtWidgets.QPushButton()
-        help_btn.setIcon(QtGui.QIcon(":/help.png"))
-        help_btn.setProperty("help", True)
+        help_btn = PY_WIDGEAT.help_button()
 
         button_layout.addWidget(check_scene_btn, 9)
         button_layout.addWidget(help_btn, 1)

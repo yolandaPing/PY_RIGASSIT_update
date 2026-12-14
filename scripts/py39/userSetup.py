@@ -38,7 +38,7 @@ def default_config():
     return {
         "hotkey": False,
         "hotBox": False,
-        "shelfButton_New": False,
+        "shelfButton_New": True,
         "Allow_users": True,
         "Allow_smooth": True,
         "Grp_prisec": False,
@@ -47,6 +47,7 @@ def default_config():
         "Chinese": True,
         "CopyTools_UI_new": True,
         "Optional_Drive_UI_new": True,
+        "dir_pose_dirve": True,
         "Blendshape_Editor_User": False,
         "Dirve_Pose_Mirror": False,
         "MotionPath_Enable": False,

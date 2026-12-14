@@ -192,19 +192,7 @@ class PYCopyToolsLayout(QtWidgets.QWidget):
         bs_op_layout.addWidget(self.clean_invild_cbx)
         bs_op_layout.addWidget(self.cvWarp_cbx)
 
-        btn_layout = QtWidgets.QHBoxLayout()
-        btn_layout.setSpacing(2)
-
-        self.apply_btn = QtWidgets.QPushButton("Apply")
-        self.apply_btn.setProperty("main", True)
-
-        self.help_btn = QtWidgets.QPushButton()
-        self.help_btn.setIcon(QtGui.QIcon(":\help.png"))
-        self.help_btn.setProperty("help", True)
-        btn_layout.addWidget(self.apply_btn,60)
-        btn_layout.addStretch(1)
-        btn_layout.addWidget(self.help_btn,1)
-
+        btn_layout, self.apply_btn, self.help_btn = _widgest.create_Qbuttons("Apply")
         self.hit_txt = _widgest.create_text(u'{}'.format(self.txts[1]))
         layout.addWidget(self.hit_txt)
         layout.addWidget(self.copy_block)

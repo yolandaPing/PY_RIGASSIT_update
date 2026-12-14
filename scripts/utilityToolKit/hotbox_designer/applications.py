@@ -57,6 +57,28 @@ class AbstractApplication(object):
     def set_hotkey(self, mode, sequence, open_cmd, close_cmd, switch_cmd):
         raise NotImplementedError
 
+    def clear_hotkey(self, name):
+        raise NotImplementedError
+
+    def get_hotkey_file(self):
+        return os.path.join(self.get_data_folder(), 'hotbox_hotkey.json')
+
+    def load_hotkey(self):
+        hotkey_file = self.get_hotkey_file()
+        if not os.path.exists(hotkey_file):
+            return {}
+        with open(hotkey_file, 'r') as f:
+            return json.load(f)
+
+    def write_hotkey(self, data):
+        with open(str(self.get_hotkey_file()), 'w+') as f:
+            json.dump(data, f, indent=2)
+
+    def store_hotkey(self, name, sequence, mode):
+        data = self.load_hotkey()
+        data[name] = {'sequence': sequence, 'mode': mode}
+        self.write_hotkey(data)
+
 
 class Maya(AbstractApplication):
 
@@ -147,6 +169,38 @@ class Maya(AbstractApplication):
                 shiftModifier=use_shift,
                 name=switch_name)
 
+        # Remember the binding so it can be removed later by clear_hotkey().
+        self.store_hotkey(name, sequence, mode)
+
+    def clear_hotkey(self, name):
+        """Unbind the hotkey and delete the nameCommands for ``name``."""
+        from maya import cmds
+        data = self.load_hotkey()
+        info = data.pop(name, None)
+        self.write_hotkey(data)
+
+        if info:
+            sequence = info.get('sequence', '')
+            touch = sequence.split('+')[-1]
+            if touch:
+                cmds.hotkey(
+                    keyShortcut=touch,
+                    altModifier='Alt' in sequence,
+                    ctrlModifier='Ctrl' in sequence,
+                    shiftModifier='Shift' in sequence,
+                    name='',
+                    releaseName='')
+
+        # nameCommands can be removed even for bindings made before hotkey
+        # records were stored, but without the saved sequence the key itself
+        # cannot be unbound. Return False in that case so the caller can tell
+        # the user to clean it up in the Hotkey Editor.
+        for prefix in ('showHotbox_', 'hideHotbox_', 'switchHotbox_'):
+            cmd_name = prefix + name
+            if cmds.nameCommand(cmd_name, query=True, exists=True):
+                cmds.nameCommand(cmd_name, delete=True)
+        return info is not None
+
 
 def format_command_for_mel(command):
     '''
@@ -206,8 +260,16 @@ class Nuke(AbstractApplication):
         data[name] = {
             'sequence': sequence,
             'command': command}
-        with open(str(self.get_hotkey_file()), 'w+') as f:
-            json.dump(data, f, indent=2)
+        self.write_hotkey(data)
+
+    def clear_hotkey(self, name):
+        data = self.load_hotkey()
+        if name not in data:
+            return False
+        del data[name]
+        self.write_hotkey(data)
+        self.create_menus()
+        return True
 
     def create_menus(self):
         import nuke
@@ -221,6 +283,10 @@ class Nuke(AbstractApplication):
 
 
 class Houdini(AbstractApplication):
+
+    def __init__(self):
+        super(Houdini, self).__init__()
+        self._shortcuts = {}
 
     @staticmethod
     def get_data_folder():
@@ -247,4 +313,19 @@ class Houdini(AbstractApplication):
             self, name, mode, sequence, open_cmd, close_cmd, switch_cmd):
         from hotbox_designer.qtutils import set_shortcut
         from functools import partial
-        set_shortcut(sequence, self.main_window, partial(execute, switch_cmd))
+        shortcut = set_shortcut(
+            sequence, self.main_window, partial(execute, switch_cmd))
+        self._shortcuts[name] = shortcut
+        self.store_hotkey(name, sequence, mode)
+
+    def clear_hotkey(self, name):
+        shortcut = self._shortcuts.pop(name, None)
+        if shortcut is not None:
+            shortcut.setEnabled(False)
+            shortcut.deleteLater()
+        data = self.load_hotkey()
+        existed = name in data
+        if existed:
+            del data[name]
+            self.write_hotkey(data)
+        return existed or shortcut is not None

@@ -89,6 +89,11 @@ class HotboxReader(QtWidgets.QWidget):
         f = (QtCore.Qt.WindowStaysOnTopHint | QtCore.Qt.FramelessWindowHint)
         self.setWindowFlags(f)
         self.setAttribute(QtCore.Qt.WA_TranslucentBackground)
+        # Showing a top-level window normally makes it the active window.
+        # Maya suppresses hotkeys when its scene view is not active, which is
+        # why a second press did nothing until the user clicked the scene.
+        # Keep the hotbox from taking activation at all.
+        self.setAttribute(QtCore.Qt.WA_ShowWithoutActivating, True)
         self.setMouseTracking(True)
 
         settings = hotbox_data['general']
@@ -181,7 +186,9 @@ class HotboxReader(QtWidgets.QWidget):
         self.move(QtGui.QCursor.pos() - self.center)
         super(HotboxReader, self).show()
         self.set_hovered_shapes()
-        self.setFocus()
+        # Deliberately do NOT setFocus(): the hotbox is a mouse-driven overlay
+        # and taking keyboard focus would steal activation from Maya's scene
+        # view, silencing hotkeys until the user clicks the scene again.
 
     def hide(self):
         if not self.isVisible():

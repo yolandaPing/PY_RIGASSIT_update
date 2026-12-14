@@ -37,6 +37,16 @@
         
     </menu>
 
+    <!-- ============ Goz ============ -->
+    <menu name="Goz">
+        <item label="GN Export"              python="GN_ImportExport.GN_scripts.GN_Export.GN_Export" args="False" icon="GN_Export.png"/>
+        <item label="GN Import"              python="GN_ImportExport.GN_scripts.GN_Import.GN_Import" args="False" icon="GN_Import.png"/>
+        <item label="GN Export (Option)" python="GN_ImportExport.GN_scripts.GN_Export.GN_Export" args="True"  icon="GN_Export.png"/>
+        <item label="GN Import (Option)" python="GN_ImportExport.GN_scripts.GN_Import.GN_Import" args="True"  icon="GN_Import.png"/>
+        <separator/>
+        <item label="GN Clean Cache"         python="GN_ImportExport.GN_scripts.GN_ImportExportCleanup.GN_ImportExportCleanup" icon="GN_ImportExportCleanup.png"/>
+    </menu>
+
     <!-- name: normal / ctrl / shift 分别对应三种修饰键 -->
 
     <marking_menu name="normal">

@@ -106,6 +106,7 @@ Allow_users = _data.get("Allow_users", True)
 Allow_smooth = _data.get("Allow_smooth", True)
 Grp_prisec = _data.get("Grp_prisec", False)
 skinPaint_hotkey = _data.get("skinPaint_hotkey", False)
+dir_pose_dirve = _data.get("dir_pose_dirve", True)  # DIR drive pose: Options > Use New
 suffix = _data.get("suffix", "bind")
 Chinese = _data.get("Chinese", True)
 MotionPath_Enable = _data.get("MotionPath_Enable", False)

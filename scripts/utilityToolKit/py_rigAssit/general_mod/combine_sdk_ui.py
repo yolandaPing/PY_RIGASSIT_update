@@ -145,9 +145,7 @@ class PYCombine_SDK_UI(PyouPersistentWindow):
         self.apply_btn.setProperty("main", True)
         self.apply_btn.clicked.connect(self.apply_combine_sdk)
 
-        self.help_btn = QtWidgets.QPushButton()
-        self.help_btn.setIcon(QtGui.QIcon(":/help.png"))
-
+        self.help_btn = PY_WIDGEAT.help_button()
         self.help_btn.clicked.connect(lambda: Help.HelpImage("", "combine_sdk"))
 
         button_layout.addWidget(self.add_driver_btn)

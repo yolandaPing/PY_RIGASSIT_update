@@ -933,10 +933,11 @@ class AssetMixin(object):
         if not (self.pm and self.selected_asset):
             self.show_warning(u'提示', u'请先选择资产')
             return
-        text, ok = QtWidgets.QInputDialog.getText(self, u'添加子类型', u'输入子类型名称:')
+        text, ok = QtWidgets.QInputDialog.getText(self, u'添加子任务', u'输入子任务名称:')
         if ok and text.strip():
             if self.pm.create_subtype(self.current_asset_type, self.selected_asset, _u(text.strip())):
-                self.show_info_inview(u'子类型创建成功', 'green')
+                self.show_info(u'成功', u'子任务创建成功')
+                # self.show_info_inview(u'子任务创建成功', 'green')
                 self.load_subtypes()
             else:
                 self.show_warning(u'失败', u'创建失败或已存在')
@@ -977,15 +978,15 @@ class AssetMixin(object):
         self.info_label.setText(u'选中: {asset}'.format(asset=_u(self.selected_asset)))
         self.load_subtypes()
         self._refresh_versions()
-        self.show_info_inview(u'子类型已删除', 'green')
+        self.show_info_inview(u'任务已删除', 'green')
 
     def rename_subtype(self):
         if not (self.pm and self.selected_asset and self.selected_subtype):
-            self.show_warning(u'提示', u'请先选择资产和子类型')
+            self.show_warning(u'提示', u'请先选择资产和任务')
             return
 
         new_name, ok = QtWidgets.QInputDialog.getText(
-            self, u'重命名子类型',
+            self, u'重命名任务',
             u'重命名 "{old}" 为:'.format(old=_u(self.selected_subtype)),
             text=self.selected_subtype)
 
@@ -997,7 +998,7 @@ class AssetMixin(object):
 
             existing_subs = self.pm.list_subtypes(self.current_asset_type, self.selected_asset)
             if new_name in existing_subs:
-                self.show_warning(u'失败', u'子类型 "{new_name}" 已存在'.format(new_name=new_name))
+                self.show_warning(u'失败', u'任务 "{new_name}" 已存在'.format(new_name=new_name))
                 return
 
             success, message = self.pm.rename_subtype(
@@ -1008,7 +1009,7 @@ class AssetMixin(object):
             )
 
             if success:
-                self.show_info_inview(u'子类型已重命名', 'green')
+                self.show_info_inview(u'任务已重命名', 'green')
                 self.load_subtypes()
                 self.selected_subtype = new_name
             else:

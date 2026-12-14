@@ -551,9 +551,7 @@ class CopyDeformWeightUI(PyouPersistentWindow):
         self.apply_btn.setProperty("main", True)
         self.apply_btn.setSizePolicy(QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Fixed)
 
-        self.help_btn = QtWidgets.QPushButton()
-        self.help_btn.setIcon(QtGui.QIcon(":/help.png"))
-        self.help_btn.setProperty("help", True)
+        self.help_btn = _widgest.help_button()
 
         btn_layout.addWidget(self.apply_btn)
         btn_layout.addWidget(self.help_btn)

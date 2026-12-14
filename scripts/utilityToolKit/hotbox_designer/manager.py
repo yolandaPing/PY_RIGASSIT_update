@@ -37,7 +37,7 @@ from hotbox_designer.widgets import BoolCombo, Title, CommandButton
 from hotbox_designer.qtutils import icon
 from hotbox_designer.dialog import (
     import_hotbox, export_hotbox, import_hotbox_link, CreateHotboxDialog,
-    CommandDisplayDialog, HotkeySetter, warning)
+    CommandDisplayDialog, HotkeySetter, warning, info)
 from hotbox_designer.data import (
     get_valid_name, TRIGGERING_TYPES, save_datas, load_hotboxes_datas,
     hotbox_data_to_html, load_json, ensure_old_data_compatible)
@@ -437,6 +437,10 @@ class HotboxManager(QtWidgets.QWidget):
         self.save_hotboxes()
         clear_loaded_hotboxes()
 
+        clear_hotkey = getattr(self.application, 'clear_hotkey', None)
+        if clear_hotkey is not None:
+            clear_hotkey(hotbox['general']['name'])
+
     def _call_option_set(self, option, value):
         self.personnal_model.layoutAboutToBeChanged.emit()
         hotbox = self.get_selected_hotbox()
@@ -457,14 +461,25 @@ class HotboxManager(QtWidgets.QWidget):
         dialog = HotkeySetter(modes)
         result = dialog.exec_()
         name = hotbox['general']['name']
+        if result == QtWidgets.QDialog.Rejected:
+            return
+        if result == HotkeySetter.CLEAR_RESULT:
+            if self.application.clear_hotkey(name):
+                info('Hotbox designer',
+                     'Hotkey for "{}" has been cleared.'.format(name))
+            else:
+                warning(
+                    'Hotbox designer',
+                    'No saved hotkey record was found for "{}". Its named '
+                    'commands were removed, but if the key is still bound '
+                    'please remove it in the Hotkey Editor.'.format(name))
+            return
         open_cmd = OPEN_COMMAND.format(
             name=name,
             application=self.application.name)
         switch_cmd = SWITCH_COMMAND.format(
             name=name,
             application=self.application.name)
-        if result == QtWidgets.QDialog.Rejected:
-            return
         self.application.set_hotkey(
             name=name,
             mode=dialog.mode(),

@@ -70,21 +70,43 @@ class PYMarkingMenuLite(QtWidgets.QWidget):
             btn = QtWidgets.QPushButton(label, self)
             btn.setCheckable(True)
             btn.setStyleSheet(qss)
+            btn.adjustSize()  # 先确定尺寸，布局时才能按真实宽度居中
             self.buttons.append(btn)
 
     def _layout_buttons(self):
+        count = len(self.buttons)
+        if count == 0:
+            return
+
         center = QtCore.QPoint(self.RADIUS, self.RADIUS)
-        angles = [90, 45, 0, 315, 270, 225, 180, 135]
-        h_distance = self.RADIUS * 0.7
+        # 稍微收一点水平半径，保证长标签按钮不会被父窗口裁掉
+        h_distance = self.RADIUS * 0.6
         v_distance = h_distance * self.VERTICAL_SCALE
 
         for i, btn in enumerate(self.buttons):
-            angle = math.radians(angles[i % len(angles)])
-            x = center.x() + math.cos(angle) * h_distance
-            y = center.y() - math.sin(angle) * v_distance
+            if count >= 4 and count % 2 == 0:
+                # 从上顶点顺时针走，把 -v ~ +v 的垂直范围等分成若干层，
+                # 每层在椭圆上左右对称取点。
+                # 之前固定 45° 等角 + 垂直压缩，会让上/下按钮和斜向按钮
+                # 几乎贴在一起，而斜向与左右按钮之间又特别空；
+                # 按垂直距离等分后相邻按钮的间距完全一致。
+                half = count // 2
+                step = i if i <= half else count - i
+                ratio_y = -1.0 + 2.0 * step / float(half)
+                ratio_x = math.sqrt(max(0.0, 1.0 - ratio_y * ratio_y))
+                if i > half:
+                    ratio_x = -ratio_x
+            else:
+                # 按钮数为奇数时退化为等角分布
+                angle = math.radians(-90 + i * 360.0 / count)
+                ratio_x = math.cos(angle)
+                ratio_y = math.sin(angle)
+
+            x = center.x() + ratio_x * h_distance
+            y = center.y() + ratio_y * v_distance
             btn.move(
                 int(x - btn.width() / 2),
-                int(y - btn.height() / 4)   # 垂直偏移保持原逻辑
+                int(y - btn.height() / 2)
             )
 
     def start(self, global_pos):

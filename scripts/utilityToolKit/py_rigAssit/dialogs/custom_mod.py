@@ -21,6 +21,19 @@ import maya.mel as mel
 PY_WIDGEAT = Widgets()
 
 
+def _create_scroll_area(margins=(0, 0, 0, 0), spacing=4):
+    """创建带内容控件的滚动区域，返回 (scroll, content_layout)。"""
+    scroll = QtWidgets.QScrollArea()
+    scroll.setWidgetResizable(True)
+    scroll.setContentsMargins(0, 0, 0, 0)
+    content = QtWidgets.QWidget()
+    layout = QtWidgets.QVBoxLayout(content)
+    layout.setContentsMargins(*margins)
+    layout.setSpacing(spacing)
+    scroll.setWidget(content)
+    return scroll, layout
+
+
 class PYScriptManagerCore(object):
 
     CONFIG_NAME = "py_melScriptManagerPath_config.json"
@@ -182,20 +195,18 @@ class PYScriptManagerCore(object):
             #
             # exec(compile(code, full_path, "exec"), {})
 
-    def open_folder(self):
-        path = self.current_dir()
-
+    @staticmethod
+    def _open_path(path):
         if os.name == "nt":
             os.startfile(path)
         else:
             subprocess.Popen(["open", path])
+
+    def open_folder(self):
+        self._open_path(self.current_dir())
 
     def gui_open_folder(self, type):
-        path =  self.mel_dir if type == "mel" else self.py_dir
-        if os.name == "nt":
-            os.startfile(path)
-        else:
-            subprocess.Popen(["open", path])
+        self._open_path(self.mel_dir if type == "mel" else self.py_dir)
 
 
 class PYScriptManagerWindow(object):
@@ -440,14 +451,7 @@ class PYCustomLayout(QtWidgets.QWidget):
         main.setContentsMargins(2, 2, 2, 2)
         main.setSpacing(2)
         main.addWidget(PY_WIDGEAT.create_title("Custom", 15, None))
-        scroll = QtWidgets.QScrollArea()
-        scroll.setWidgetResizable(True)
-        scroll.setContentsMargins(0, 0, 0, 0)
-        cld_widget = QtWidgets.QWidget()
-        scroll_layout = QtWidgets.QVBoxLayout(cld_widget)
-        scroll_layout.setContentsMargins(6, 0, 6, 0)
-        scroll_layout.setSpacing(6)
-        scroll.setWidget(cld_widget)
+        scroll, scroll_layout = _create_scroll_area(margins=(6, 0, 6, 0), spacing=6)
         main.addWidget(scroll)
         scroll_layout.addWidget(self.build_artist_tab())
         scroll_layout.addStretch()
@@ -483,17 +487,19 @@ class PYCustomLayout(QtWidgets.QWidget):
         filter_layout.setContentsMargins(4, 0, 4, 0)
 
         self.filter_buttons = QtWidgets.QButtonGroup()
-        self.radio_mel = QtWidgets.QRadioButton(" MEL ")
-        self.radio_py = QtWidgets.QRadioButton("PYTHON")
-        self.radio_all = QtWidgets.QRadioButton("  ALL  ")
+        filter_specs = (('mel', " MEL "), ('py', "PYTHON"), ('all', "  ALL  "))
+        radios = []
+        for i, (name, label) in enumerate(filter_specs, 1):
+            rb = QtWidgets.QRadioButton(label)
+            filter_layout.addWidget(rb)
+            self.filter_buttons.addButton(rb, i)
+            radios.append(rb)
+        self.radio_mel, self.radio_py, self.radio_all = radios
         self.radio_all.setChecked(True)
         self.current_filter = "all"
-        for i, rb in enumerate([self.radio_mel, self.radio_py, self.radio_all]):
-            filter_layout.addWidget(rb)
-            self.filter_buttons.addButton(rb, (i+1))
-        self.radio_mel.toggled.connect(lambda checked: self.on_filter_changed('mel', checked))
-        self.radio_py.toggled.connect(lambda checked: self.on_filter_changed('py', checked))
-        self.radio_all.toggled.connect(lambda checked: self.on_filter_changed('all', checked))
+        # 初始选中状态设置完成后再连接，避免构造阶段触发刷新（此时 panel 尚未创建）
+        for name, rb in zip(('mel', 'py', 'all'), radios):
+            rb.toggled.connect(partial(self.on_filter_changed, name))
         wrapper.addWidget(filter_group)
         PY_WIDGEAT.separator(wrapper, True)
         self.grid_layout = QtWidgets.QGridLayout()
@@ -525,11 +531,12 @@ class PYCustomLayout(QtWidgets.QWidget):
     # -----------------------------------------------------
     def refresh_custom_buttons(self):
         """根据当前过滤模式，收集脚本信息并刷新按钮面板"""
-        scripts_info = []
-        if self.current_filter == 'mel':
-            scripts_info = self._collect_scripts_from_dir(self.core.mel_dir, 'mel')
-        elif self.current_filter == 'py':
-            scripts_info = self._collect_scripts_from_dir(self.core.py_dir, 'py')
+        filter_dirs = {
+            'mel': (self.core.mel_dir, 'mel'),
+            'py': (self.core.py_dir, 'py'),
+        }
+        if self.current_filter in filter_dirs:
+            scripts_info = self._collect_scripts_from_dir(*filter_dirs[self.current_filter])
         else:  # all
             mel_scripts = self._collect_scripts_from_dir(self.core.mel_dir, 'mel')
             py_scripts = self._collect_scripts_from_dir(self.core.py_dir, 'py')
@@ -562,17 +569,10 @@ class PYCustomLayout(QtWidgets.QWidget):
             name_count[name] = name_count.get(name, 0) + 1
 
         result = []
-        for name, typ, path in mel_list:
-            display = name
-            if name_count[name] > 1:
-                display = "{} [MEL]".format(name)
-            result.append({'display': display, 'type': typ, 'path': path})
-
-        for name, typ, path in py_list:
-            display = name
-            if name_count[name] > 1:
-                display = "{} [PY]".format(name)
-            result.append({'display': display, 'type': typ, 'path': path})
+        for scripts, suffix in ((mel_list, "MEL"), (py_list, "PY")):
+            for name, typ, path in scripts:
+                display = "{} [{}]".format(name, suffix) if name_count[name] > 1 else name
+                result.append({'display': display, 'type': typ, 'path': path})
 
         # 按显示名称排序
         result.sort(key=lambda x: x['display'])
@@ -608,14 +608,7 @@ class PYCustomDiadlg(PyouPersistentWindow):
         main = QtWidgets.QVBoxLayout(self)
         main.setContentsMargins(0, 0, 0, 0)
         main.setSpacing(4)
-        scroll = QtWidgets.QScrollArea()
-        scroll.setWidgetResizable(True)
-        scroll.setContentsMargins(0, 0, 0, 0)
-        cld_widget = QtWidgets.QWidget()
-        scroll_layout = QtWidgets.QVBoxLayout(cld_widget)
-        scroll_layout.setContentsMargins(0, 0, 0, 0)
-        scroll_layout.setSpacing(4)
-        scroll.setWidget(cld_widget)
+        scroll, scroll_layout = _create_scroll_area()
         main.addWidget(scroll)
         widget = PYCustomLayout(parent=self)
         scroll_layout.addWidget(widget.init_ui())

@@ -100,6 +100,66 @@ def _parse_args(args_str):
                     result.append(part)
     return tuple(result)
 
+
+def _resolve_icon_path(icon_name):
+    """
+    解析 <item icon="..."> 的图片路径，返回存在的路径，否则 None。
+    支持：
+      - 绝对路径
+      - 相对 dialogs 目录
+      - 相对项目根目录
+    """
+    if not icon_name:
+        return None
+
+    icon_name = _to_text(icon_name)
+    candidates = []
+
+    if os.path.isabs(icon_name):
+        candidates.append(icon_name)
+    else:
+        dialogs_dir = os.path.dirname(__file__)
+        project_root = os.path.dirname(dialogs_dir)
+
+        candidates.append(os.path.join(dialogs_dir, icon_name))
+        candidates.append(os.path.join(project_root, icon_name))
+
+        if icon_dir:
+            candidates.append(os.path.join(icon_dir, icon_name))
+        if base_dir:
+            candidates.append(os.path.join(base_dir, icon_name))
+
+        try:
+            script_dir = cmds.internalVar(userScriptDir=True)
+        except Exception:
+            script_dir = None
+
+        if script_dir:
+            candidates.append(os.path.join(script_dir, icon_name))
+
+    for path in candidates:
+        try:
+            if os.path.isfile(path):
+                return path
+        except Exception:
+            continue
+    return None
+
+
+def _call_python_target(dotted_path, args=()):
+    """调用 XML 里 python="module.func" 指定的函数（用于未注册到 dispatcher 的命令）。"""
+    try:
+        module_path, _, func_name = dotted_path.rpartition(".")
+        module = __import__(module_path, fromlist=[func_name])
+        getattr(module, func_name)(*args)
+    except Exception as exc:
+        print("[menu_config] {} failed: {}".format(dotted_path, exc))
+        try:
+            cmds.warning("[menu_config] {} failed: {}".format(dotted_path, exc))
+        except Exception:
+            pass
+
+
 def load_menu_config(force_reload=False):
     """
     读取 menu_config.xml 中的 <menu> 节点（带缓存）。
@@ -146,10 +206,21 @@ def load_menu_config(force_reload=False):
             if item_id is not None:
                 item_id = item_id.strip() or None
 
+            python_target = _to_text(child.get("python"))
+            if python_target is not None:
+                python_target = python_target.strip() or None
+
+            icon = _to_text(child.get("icon"))
+            if icon is not None:
+                icon = icon.strip() or None
+
             items.append({
                 "type": "item",
                 "label": label.strip(),
                 "command": command,
+                "python": python_target,
+                "args": _parse_args(child.get("args")),
+                "icon": icon,
                 "bold": _bool_attr(child, "bold", False),
                 "enabled": _bool_attr(child, "enabled", True),
                 "checkable": _bool_attr(child, "checkable", False),
@@ -359,10 +430,13 @@ class PYRiggingDialogManager(PyouPersistentWindow):
             pass
 
         def add(menu, label, callback=None, checkable=False, checked=False,
-                item_id=None, bold=False):
+                item_id=None, bold=False, icon_path=None):
 
             label = _to_text(label) or ""
             act = QAction(label, self)  # FIX parent
+
+            if icon_path:
+                act.setIcon(QtGui.QIcon(icon_path))
 
             if bold:
                 f = QtGui.QFont(act.font())
@@ -400,10 +474,15 @@ class PYRiggingDialogManager(PyouPersistentWindow):
 
             menu = self.menu_bar.addMenu(_to_text(menu_name))
 
-            def _make_callback(command):
+            def _make_callback(command, args=None):
                 def _cb(*a, **kw):
+                    if args:
+                        return self.dispatcher.execute(command, *args)
                     return self.dispatcher.execute(command)
                 return _cb
+
+            def _make_python_callback(target, args):
+                return lambda t=target, a=args: _call_python_target(t, a)
 
             for item in items:
                 if item["type"] == "separator":
@@ -411,7 +490,16 @@ class PYRiggingDialogManager(PyouPersistentWindow):
                     continue
 
                 cmd = item.get("command")
-                callback = _make_callback(cmd) if cmd else None
+                python_target = item.get("python")
+                args = item.get("args") or ()
+                if cmd:
+                    callback = _make_callback(cmd, args)
+                elif python_target:
+                    callback = _make_python_callback(python_target, args)
+                else:
+                    callback = None
+
+                icon_path = _resolve_icon_path(item.get("icon"))
 
                 act = add(
                     menu,
@@ -421,8 +509,8 @@ class PYRiggingDialogManager(PyouPersistentWindow):
                     checked=item.get("checked", False),
                     item_id=item.get("item_id"),
                     bold=item.get("bold", False),
+                    icon_path=icon_path,
                 )
-
                 if not item.get("enabled", True):
                     act.setEnabled(False)
 
@@ -441,6 +529,7 @@ class PYRiggingDialogManager(PyouPersistentWindow):
 
         build_from_config("Clear")
         build_from_config("Tool")
+        build_from_config("Goz")
 
         opt = self.menu_bar.addMenu("Options")
         opt.addAction("Convenient").setEnabled(False)

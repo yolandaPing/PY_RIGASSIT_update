@@ -111,6 +111,16 @@ class PYJointEditLayout(PyouPersistentWindow):
         self.rigging_tab_block.idClicked.connect(self._on_rigging_tab_block_toggled)
         return frame
 
+    def _add_action_grids(self, section, specs):
+        """批量创建 GridButtons，统一连接到 run_action。
+
+        specs: [(group_id, columns), ...]
+        """
+        for group_id, columns in specs:
+            grid = GridButtons(group_id, columns)
+            grid.clicked.connect(self.run_action)
+            section.addWidget(grid)
+
     def build_joint_tab(self):
 
         self.py_joint_page = QtWidgets.QWidget()
@@ -135,26 +145,10 @@ class PYJointEditLayout(PyouPersistentWindow):
         joint_size_layout.addWidget(self.joint_reset_btn)
 
         sec1 = _widgest.create_section("Quick Actions")
-        grid = GridButtons("joint_quick", 3)
-        gridb = GridButtons("joint_edit", 2)
-        gridc = GridButtons("joint_skin", 3)
-        grid.clicked.connect(self.run_action)
-        gridb.clicked.connect(self.run_action)
-        gridc.clicked.connect(self.run_action)
-        sec1.addWidget(grid)
-        sec1.addWidget(gridb)
-        sec1.addWidget(gridc)
+        self._add_action_grids(sec1, [("joint_quick", 3), ("joint_edit", 2), ("joint_skin", 3)])
         # Create
         sec2 = _widgest.create_section("Create / Edit")
-        grid1 = GridButtons("center_create", 3)
-        grid2 = GridButtons("joint_create", 3)
-        grid2b = GridButtons("joint_Make", 3)
-        grid1.clicked.connect(self.run_action)
-        grid2.clicked.connect(self.run_action)
-        grid2b.clicked.connect(self.run_action)
-        sec2.addWidget(grid1)
-        sec2.addWidget(grid2)
-        sec2.addWidget(grid2b)
+        self._add_action_grids(sec2, [("center_create", 3), ("joint_create", 3), ("joint_Make", 3)])
         # Mirror
         sec3 = _widgest.create_section("Mirror Joints/ Constraints")
         sec3.addWidget(self.mirror_joint_lay())
@@ -177,26 +171,17 @@ class PYJointEditLayout(PyouPersistentWindow):
         lay.setSpacing(2)
         lay.setContentsMargins(0, 0, 0, 0)
 
-        sec1 = _widgest.create_section("Skin Option")
         frame5 = self.ex_im_skin_wigets_lay()
         frame2 = self.mirror_skin_lay()
         frame1 = self.copy_skin_lay()
         frame3 = self.optimize_skin_lay()
         frame6 = self.smooth_skin_lay()
         frame4 = self.skin_inverse_lay()
-        sec1.addWidget(frame1)
-        sec1.addWidget(frame2)
-        sec1.addWidget(frame3)
-        sec1.addWidget(frame6)
-        sec1.addWidget(frame5)
-        sec1.addWidget(frame4)
 
-        sec1.main_layout.setAlignment(frame1, QtCore.Qt.AlignTop)
-        sec1.main_layout.setAlignment(frame2, QtCore.Qt.AlignTop)
-        sec1.main_layout.setAlignment(frame3, QtCore.Qt.AlignTop)
-        sec1.main_layout.setAlignment(frame6, QtCore.Qt.AlignTop)
-        sec1.main_layout.setAlignment(frame4, QtCore.Qt.AlignTop)
-        sec1.main_layout.setAlignment(frame5, QtCore.Qt.AlignTop)
+        sec1 = _widgest.create_section("Skin Option")
+        for frame in (frame1, frame2, frame3, frame6, frame5, frame4):
+            sec1.addWidget(frame)
+            sec1.main_layout.setAlignment(frame, QtCore.Qt.AlignTop)
         lay.addWidget(sec1)
         lay.addStretch()
         self.py_skin_page.setVisible(False)
@@ -269,7 +254,9 @@ class PYJointEditLayout(PyouPersistentWindow):
          search_layout,
          self.mir_jnt_search_filed,
          replace_layout,
-         self.mir_jnt_replace_filed) = self._create_search_replace_widgets(self._optional_joint_Toggled)
+         self.mir_jnt_replace_filed) = self._create_search_replace_widgets(
+            lambda btn_id: self._on_mirror_type_changed(
+                btn_id, self.mir_jnt_search_filed, self.mir_jnt_replace_filed))
 
         self.mir_jnt_apple_btn = QtWidgets.QPushButton(" Apply ")
         self.mir_jnt_apple_btn.setProperty("main", True)
@@ -292,7 +279,7 @@ class PYJointEditLayout(PyouPersistentWindow):
         layout = QtWidgets.QVBoxLayout()
 
         group, _, search_le, _, replace_le = self._create_search_replace_widgets(
-            self._optional_cons_Toggled
+            lambda btn_id: self._on_mirror_type_changed(btn_id, search_le, replace_le)
         )
         self.search_type_group = group
         self.search_le = search_le
@@ -351,7 +338,9 @@ class PYJointEditLayout(PyouPersistentWindow):
          search_layout,
          self.mir_vec_search_filed,
          replace_layout,
-         self.mir_vec_replace_filed) = self._create_search_replace_widgets(self._optional_vec_Toggled, zero=True)
+         self.mir_vec_replace_filed) = self._create_search_replace_widgets(
+            lambda btn_id: self._on_mirror_type_changed(
+                btn_id, self.mir_vec_search_filed, self.mir_vec_replace_filed), zero=True)
         search_replace_layout.addLayout(search_layout)
         search_replace_layout.addLayout(replace_layout)
         button_layout, self.vector_system_btn, help_btn2 = _widgest.create_Qbuttons(" Apply ")
@@ -391,23 +380,17 @@ class PYJointEditLayout(PyouPersistentWindow):
         other_layout.addWidget(self.skin_other_select_btn)
         self.skin_other_select_btn.setEnabled(False)
 
-        other_middle_layout, self.skin_other_middle_filed, self.skin_other_middle_btn = _widgest.create_QLineEdit_row(
-            "  Other Mid:")
+        other_middle_layout, self.skin_other_middle_filed, self.skin_other_middle_btn = _widgest.create_QLineEdit_row("  Other Mid:")
         self.skin_other_middle_filed.setEnabled(False)
         self.skin_other_middle_btn.setEnabled(False)
         self.skin_other_middle_filed.setPlaceholderText("Unavailable")
 
         self.skin_direction_block = _widgest.create_radiogroup(
             "Mirror direction:",
-            [
-                ("-x to x    ", 1, None),
-                ("x to -x    ", 2, None),
-            ],
-            default_id=2
-        )
+            [("-x to x    ", 0, None), ("x to -x    ", 1, None)], default_id=2)
         btn_layout, self.sk_mirror_btn, mir_help_btn = _widgest.create_Qbuttons(" Mirror ")
         mir_help_btn.clicked.connect(lambda: Help.HelpImage("", "special_mirror_tool"))
-        main_layout.addWidget(_widgest.create_text(u"检查关节的前后缀"))
+        main_layout.addWidget(_widgest.create_text(u"设置查询关节的左中右"))
         main_layout.addLayout(left_layout)
         main_layout.addLayout(right_layout)
         main_layout.addLayout(middle_layout)
@@ -415,7 +398,6 @@ class PYJointEditLayout(PyouPersistentWindow):
         main_layout.addLayout(other_middle_layout)
         main_layout.addWidget(self.skin_direction_block)
         _widgest.separator(main_layout, True)
-
         main_layout.addLayout(btn_layout)
         frame.addLayout(main_layout)
         return frame
@@ -555,59 +537,49 @@ class PYJointEditLayout(PyouPersistentWindow):
         main_layout = QtWidgets.QVBoxLayout()
         main_layout.setContentsMargins(4, 0, 4, 0)
         main_layout.setSpacing(4)
+
         group1 = QtWidgets.QGroupBox(u"mesh/surface/curve/ffd:")
         layout1 = QtWidgets.QVBoxLayout(group1)
+        self._add_button_rows(layout1, [
+            (("exp_btn", "Export", "main"), ("imp_btn", "Import", "main")),
+            (("batch_exp_btn", "Batch Export", "green"), ("batch_imp_btn", "Batch Import", "green")),
+        ])
 
         group2 = QtWidgets.QGroupBox(u"mesh (numpy版):")
         layout2 = QtWidgets.QVBoxLayout(group2)
-
-        api_btn_layout1 = QtWidgets.QHBoxLayout()
-        api_btn_layout2 = QtWidgets.QHBoxLayout()
-
-        self.exp_btn = QtWidgets.QPushButton('Export')
-        self.imp_btn = QtWidgets.QPushButton('Import')
-        self.batch_exp_btn = QtWidgets.QPushButton('Batch Export')
-        self.batch_imp_btn = QtWidgets.QPushButton('Batch Import')
-        self.exp_btn.setProperty("main", True)
-        self.imp_btn.setProperty("main", True)
-        self.batch_exp_btn.setProperty("green", True)
-        self.batch_imp_btn.setProperty("green", True)
-
         self.numpy_widget = QtWidgets.QWidget()
         numpy_layout = QtWidgets.QVBoxLayout(self.numpy_widget)
-        numpy_btn_layout1 = QtWidgets.QHBoxLayout()
-        numpy_btn_layout2 = QtWidgets.QHBoxLayout()
-
-        self.numpy_exp_btn = QtWidgets.QPushButton('npy Export')
-        self.numpy_imp_btn = QtWidgets.QPushButton('npy Import')
-        self.numpy_batch_exp_btn = QtWidgets.QPushButton('npy Batch Export')
-        self.numpy_batch_imp_btn = QtWidgets.QPushButton('npy Batch Import')
-        self.numpy_exp_btn.setProperty("main", True)
-        self.numpy_imp_btn.setProperty("main", True)
-        self.numpy_batch_exp_btn.setProperty("green", True)
-        self.numpy_batch_imp_btn.setProperty("green", True)
-
-        api_btn_layout1.addWidget(self.exp_btn)
-        api_btn_layout1.addWidget(self.imp_btn)
-        api_btn_layout2.addWidget(self.batch_exp_btn)
-        api_btn_layout2.addWidget(self.batch_imp_btn)
-        layout1.addLayout(api_btn_layout1)
-        layout1.addLayout(api_btn_layout2)
-
-        numpy_btn_layout1.addWidget(self.numpy_exp_btn)
-        numpy_btn_layout1.addWidget(self.numpy_imp_btn)
-        numpy_btn_layout2.addWidget(self.numpy_batch_exp_btn)
-        numpy_btn_layout2.addWidget(self.numpy_batch_imp_btn)
-        numpy_layout.addLayout(numpy_btn_layout1)
-        numpy_layout.addLayout(numpy_btn_layout2)
+        self._add_button_rows(numpy_layout, [
+            (("numpy_exp_btn", "np Export", "main"), ("numpy_imp_btn", "np Import", "main")),
+            (("numpy_batch_exp_btn", "np Batch Export", "green"),
+             ("numpy_batch_imp_btn", "np Batch Import", "green")),
+        ])
         layout2.addWidget(self.numpy_widget)
+
         main_layout.addWidget(group1)
         main_layout.addWidget(group2)
         frame.addLayout(main_layout)
-
         self.numpy_widget.setVisible(_num)
-
         return frame
+
+    def _add_button_rows(self, parent_layout, rows):
+        """按行批量创建按钮并挂到 self 上（如 self.exp_btn）。
+        rows: ((("attr_name", "text", "style"), ...), ...)
+              每个内层元组是一行，行内按钮放入一个 QHBoxLayout。
+        style: 按钮 property 名，None 表示不设置。
+        """
+        created = {}
+        for row in rows:
+            row_layout = QtWidgets.QHBoxLayout()
+            for attr_name, text, style in row:
+                btn = QtWidgets.QPushButton(text)
+                if style:
+                    btn.setProperty(style, True)
+                row_layout.addWidget(btn)
+                setattr(self, attr_name, btn)
+                created[attr_name] = btn
+            parent_layout.addLayout(row_layout)
+        return created
 
     def _QLineEdit_row(self, label_text, default_text="", label_width=60):
         layout = QtWidgets.QHBoxLayout()
@@ -651,24 +623,13 @@ class PYJointEditLayout(PyouPersistentWindow):
         QtWidgets.QMessageBox.information(self, "帮助", text)
 
     def _on_rigging_tab_block_toggled(self, btn_id):
-
-        if btn_id == 1:
-            self.py_joint_page.show()
-            self.py_skin_page.hide()
-            self.py_rigging_page.hide()
-
-        elif btn_id == 2:
-            self.py_joint_page.hide()
-            self.py_skin_page.show()
-            self.py_rigging_page.hide()
-        elif btn_id == 3:
-            self.py_joint_page.hide()
-            self.py_skin_page.hide()
-            self.py_rigging_page.show()
-        else:
-            self.py_joint_page.show()
-            self.py_skin_page.show()
-            self.py_rigging_page.show()
+        pages = ((1, self.py_joint_page), (2, self.py_skin_page), (3, self.py_rigging_page))
+        visible_ids = (btn_id,) if btn_id in (1, 2, 3) else (1, 2, 3)
+        for page_id, page in pages:
+            if page_id in visible_ids:
+                page.show()
+            else:
+                page.hide()
 
     def load_current_scale(self):
         try:
@@ -704,35 +665,13 @@ class PYJointEditLayout(PyouPersistentWindow):
     def _on_copy_type_toggled(self, btn_id):
         self.sk_optimize_hint.setText(self.OPTIMIZE_HINT[btn_id])
 
-    def _optional_cons_Toggled(self, btn_id):
-        self.search_le.setText(self.MAP[btn_id][0][1])
-        self.replace_le.setText(self.MAP[btn_id][1][1])
-        if btn_id == 0:
-            self.search_le.setEnabled(False)
-            self.replace_le.setEnabled(False)
-        else:
-            self.search_le.setEnabled(True)
-            self.replace_le.setEnabled(True)
-
-    def _optional_joint_Toggled(self, btn_id):
-        self.mir_jnt_search_filed.setText(self.MAP[btn_id][0][1])
-        self.mir_jnt_replace_filed.setText(self.MAP[btn_id][1][1])
-        if btn_id == 0:
-            self.mir_jnt_search_filed.setEnabled(False)
-            self.mir_jnt_replace_filed.setEnabled(False)
-        else:
-            self.mir_jnt_search_filed.setEnabled(True)
-            self.mir_jnt_replace_filed.setEnabled(True)
-
-    def _optional_vec_Toggled(self, btn_id):
-        self.mir_vec_search_filed.setText(self.MAP[btn_id][0][1])
-        self.mir_vec_replace_filed.setText(self.MAP[btn_id][1][1])
-        if btn_id == 0:
-            self.mir_vec_search_filed.setEnabled(False)
-            self.mir_vec_replace_filed.setEnabled(False)
-        else:
-            self.mir_vec_search_filed.setEnabled(True)
-            self.mir_vec_replace_filed.setEnabled(True)
+    def _on_mirror_type_changed(self, btn_id, search_le, replace_le):
+        """镜像类型切换时，同步搜索/替换文本与可用状态。"""
+        search_le.setText(self.MAP[btn_id][0][1])
+        replace_le.setText(self.MAP[btn_id][1][1])
+        enabled = btn_id != 0
+        search_le.setEnabled(enabled)
+        replace_le.setEnabled(enabled)
 
     def load_field(self, field, list=False):
         objs = cmds.ls(sl=1)
@@ -783,11 +722,9 @@ class PYJointEditLayout(PyouPersistentWindow):
 
     def mirror_skin_build(self):
         chunk_opened = False
-
         try:
             cmds.undoInfo(openChunk=True)
             chunk_opened = True
-
             side_file = os.path.join(base_dir, "scripts", "mel", "pyFindOtherSide.mel")
             mirror_file = os.path.join(base_dir, "scripts", "mel", "pyPoseMirrorSkin.mel")
             mel.eval('source ' + json.dumps(side_file))
@@ -805,49 +742,34 @@ class PYJointEditLayout(PyouPersistentWindow):
                 mayaPrint.warning("Nothing selected.")
                 return
 
-            mel_cmd = 'pyPoseMirrorSkin({}, {}, {}, {}, {});'.format(
-                json.dumps(left_prex),
-                json.dumps(right_prex),
-                json.dumps(mid_prex),
-                json.dumps(no_mirror),
-                left_to_right
-            )
-
+            mel_cmd = 'pyPoseMirrorSkin({}, {}, {}, {}, {});'.format(json.dumps(left_prex), json.dumps(right_prex), json.dumps(mid_prex), json.dumps(no_mirror), left_to_right)
             failed_objects = []
 
             for obj in objects:
-
                 try:
                     cmds.select(obj, r=True)
                     result = mel.eval(mel_cmd)
 
                     if result == "PoseMirrorSkin completed successfully.":
                         mayaPrint.log("{} : {}".format(obj, result))
-
                     elif result == "Error retrieving string, please check!!!":
                         mayaPrint.error("{} : {}".format(obj, result))
                         failed_objects.append(obj)
-
                     elif result == "No skinCluster found on selected object.":
                         mayaPrint.error("{} : {}".format(obj, result))
                         failed_objects.append(obj)
-
                     else:
                         result_list = result.split('\n')
                         self.no_stand_joint = result_list
                         self.skin_other_select_btn.setEnabled(True)
                         self.skin_other_middle_filed.setEnabled(True)
                         self.skin_other_middle_btn.setEnabled(False)
-
                         print("# Error: ----------------------------------------------------------------")
                         for msg in result_list:
                             mayaPrint.warning(msg)
                         print("# Error: ----------------------------------------------------------------")
 
-                        mayaPrint.error(
-                            "Non-standard joints detected on {}.".format(obj)
-                        )
-
+                        mayaPrint.error("Non-standard joints detected on {}.".format(obj))
                         failed_objects.append(obj)
 
                 except Exception as e:

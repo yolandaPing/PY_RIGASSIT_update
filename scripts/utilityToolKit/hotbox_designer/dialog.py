@@ -20,6 +20,15 @@ def warning(title, message, parent=None):
         QtWidgets.QMessageBox.Ok)
 
 
+def info(title, message, parent=None):
+    return QtWidgets.QMessageBox.information(
+        parent,
+        title,
+        message,
+        QtWidgets.QMessageBox.Ok,
+        QtWidgets.QMessageBox.Ok)
+
+
 def _get_open_file(parent, title, path, file_filter):
     filename, _ = QtWidgets.QFileDialog.getOpenFileName(
         parent,
@@ -200,6 +209,8 @@ class CommandDisplayDialog(QtWidgets.QDialog):
 
 
 class HotkeySetter(QtWidgets.QDialog):
+    CLEAR_RESULT = QtWidgets.QDialog.Accepted + 1
+
     def __init__(self, modes, parent=None):
         super(HotkeySetter, self).__init__(parent)
         self.setWindowTitle("Set hotkey")
@@ -223,9 +234,12 @@ class HotkeySetter(QtWidgets.QDialog):
         self.ok.released.connect(self.accept)
         self.cancel = QtWidgets.QPushButton("cancel")
         self.cancel.released.connect(self.reject)
+        self.clear = QtWidgets.QPushButton("clear hotkey")
+        self.clear.released.connect(self.clear_hotkey)
 
         self.button_layout = QtWidgets.QHBoxLayout()
         self.button_layout.setContentsMargins(0, 0, 0, 0)
+        self.button_layout.addWidget(self.clear)
         self.button_layout.addStretch(1)
         self.button_layout.addWidget(self.ok)
         self.button_layout.addWidget(self.cancel)
@@ -247,3 +261,6 @@ class HotkeySetter(QtWidgets.QDialog):
 
     def mode(self):
         return self.hotkeytype.currentText()
+
+    def clear_hotkey(self):
+        self.done(self.CLEAR_RESULT)

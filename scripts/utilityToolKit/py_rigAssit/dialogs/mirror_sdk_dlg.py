@@ -79,11 +79,9 @@ class PYMirrorSDKMainUI(PyouPersistentWindow):
 
         self.export_node_btn = QtWidgets.QPushButton('Export Node')
         self.import_node_btn = QtWidgets.QPushButton('Import/Create Node')
-        self.node_help_btn = QtWidgets.QPushButton()
-        self.node_help_btn.setIcon(QtGui.QIcon(":\help.png"))
+        self.node_help_btn = PY_WIDGEAT.help_button()
         self.export_node_btn.setProperty("main", True)
         self.import_node_btn.setProperty("main", True)
-        self.node_help_btn.setProperty("help", True)
         self.export_node_btn.setToolTip(u"选择sdk节点导出数据")
         self.import_node_btn.setToolTip(u"导入sdk数据")
         btn_layout.addWidget(self.export_node_btn, 5)
@@ -146,8 +144,7 @@ class PYMirrorSDKMainUI(PyouPersistentWindow):
 
         button_layout = QtWidgets.QHBoxLayout()
         self.apply_btn = QtWidgets.QPushButton("Apply")
-        help_btn = QtWidgets.QPushButton()
-        help_btn.setIcon(QtGui.QIcon(":/help.png"))
+        help_btn = PY_WIDGEAT.help_button()
         self.apply_btn.setProperty("main", True)
         help_btn.setProperty("help", True)
         button_layout.addWidget(self.apply_btn, 9)
