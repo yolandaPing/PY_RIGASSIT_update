@@ -27,7 +27,7 @@
         
         <item label="SKIN" enabled="false"/>
         <item label="brSmoothWeights"            command="brSmoothWeights"/>
-        <item label="Skinner"            command="Skinner"/>
+        <!-- <item label="Skinner"            command="Skinner"/> -->
 
         <item label="OTHER" enabled="false"/>
         <item label="Curve Snape"            command="Curve Snape"/>

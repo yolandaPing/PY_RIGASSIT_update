@@ -114,6 +114,7 @@ class IKFKWidget(QtWidgets.QWidget):
         scale_layout = QtWidgets.QHBoxLayout()
 
         self.ctrl_scale_slider = _widgest.create_floatSlider()
+        self.ctrl_scale_slider.setRange(0.01, 100)
         self.ctrl_scale_slider.setValue(0.25)
         self.ctrl_scale_slider.setMinimumWidth(120)
         scale_layout.addWidget(QtWidgets.QLabel("Size:"))

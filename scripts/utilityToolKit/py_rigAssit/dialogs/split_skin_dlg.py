@@ -305,22 +305,15 @@ class PYSplitWeightLayout(PyouPersistentWindow):
         split_type_layout.addWidget(self.hit_text)
 
         self.type_block = PY_WIDGEST.create_radiogroup(
-            "Type:",
-            [
-                ("Linear", 1, u"线形"),
-                ("Circular", 2, u"环形")
-            ],
+            "",
+            [("Linear线形", 1, u"线形"), ("Circular环形", 2, u"环形")],
             default_id=1
         )
         self.degree_container = QtWidgets.QWidget()
         degree_layout = QtWidgets.QHBoxLayout(self.degree_container)
         self.split_degree_block = PY_WIDGEST.create_radiogroup(
             "degree:",
-            [
-                ("1", 1, None),
-                ("2", 2, None),
-                ("3", 3, None),
-            ],
+            [("1", 1, None), ("2", 2, None), ("3", 3, None)],
             default_id=3
         )
         self.degree_container.setEnabled(self.degree_enable)
@@ -387,27 +380,23 @@ class PYSplitWeightLayout(PyouPersistentWindow):
         main_layout.addLayout(list_vertical_layout)
         load_btn.clicked.connect(lambda: _obj.load_list_widget_items(self.split_joints_list, True))
         self.split_joints_list.itemSelectionChanged.connect(lambda: _obj.list_widget_seleted_item(self.split_joints_list))
+
+        joints_model = self.split_joints_list.model()
+        joints_model.rowsInserted.connect(lambda *args: self._update_joints_count())
+        joints_model.rowsRemoved.connect(lambda *args: self._update_joints_count())
         return main_layout
+
+    def _update_joints_count(self):
+        self.joints_num_label.setText(str(self.split_joints_list.count()))
 
 
     def create_connection(self):
         self.geo_btn.clicked.connect(
-            lambda: SelectionLoader.load_lineedit(
-                self,
-                self.geo_filed,
-                "mesh"
-            )
-        )
+            lambda: SelectionLoader.load_lineedit(self, self.geo_filed, "mesh"))
         self.mask_btn.clicked.connect(
-            lambda: SelectionLoader.load_lineedit(
-                self,
-                self.mask_filed,
-                "joint"
-            )
-        )
+            lambda: SelectionLoader.load_lineedit(self, self.mask_filed, "joint"))
         self.split_mask_block.idClicked.connect(self._on_mask_type_toggled)
         self.split_btn.clicked.connect(self.split_weight)
-        # ng-layer
         self.layer_refresh_btn.clicked.connect(self.refresh_layers)
         self.layer_combo.currentIndexChanged.connect(self.on_layer_selected)
 
@@ -425,6 +414,51 @@ class PYSplitWeightLayout(PyouPersistentWindow):
             if sc:
                 return sc
         return None
+
+    def _get_ng_current_layer(self):
+        """取用户在 ngSkinTools2 GUI 中当前选中的层（Layer 对象），无会话时返回 None。"""
+        try:
+            from ngSkinTools2.api.session import session
+            if session.active() and session.state is not None:
+                layer = getattr(session.state.currentLayer, "layer", None)
+                if layer is not None:
+                    return layer
+
+                # 兼容：某些版本只记录了多选，没有设置 currentLayer
+                context = getattr(session, "context", None)
+                if context is not None:
+                    selected = context.selected_layers(default=[])
+                    if selected:
+                        return selected[0]
+        except Exception:
+            pass
+        return None
+
+    def _load_layer_joints(self, layer):
+        """把该 ng 层里有权重的关节（influences）载入 split joints 列表。"""
+        self.split_joints_list.clear()
+        self._update_joints_count()
+        if layer is None:
+            return
+
+        try:
+            from ngSkinTools2.api.target_info import list_influences
+            from ngSkinTools2.api.influence_names import unique_names
+
+            used_ids = set(int(i) for i in (layer.get_used_influences() or []))
+            if not used_ids:
+                return
+
+            influences = list_influences(layer.mesh)
+            names = unique_names([inf.path_name() for inf in influences])
+            joints = [name for inf, name in zip(influences, names)
+                      if int(inf.logicalIndex) in used_ids]
+
+            self.split_joints_list.addItems(joints)
+            self._update_joints_count()
+            mayaPrint.log("从 ng 层 <{}> 载入 {} 个有权重关节".format(layer.name, len(joints)))
+        except Exception as err:
+            mayaPrint.warning("读取 ng 层关节失败: {}".format(err))
 
     def _on_mask_type_toggled(self, btn_id):
 
@@ -449,7 +483,9 @@ class PYSplitWeightLayout(PyouPersistentWindow):
         self.layer_combo.blockSignals(True)
         self.layer_combo.clear()
 
-        mesh = self._get_mesh_target()
+        # 优先跟随 ng GUI 当前正在编辑的层所在的 skinCluster
+        current_layer = self._get_ng_current_layer()
+        mesh = current_layer.mesh if current_layer else self._get_mesh_target()
         if mesh is None:
             self.layer_combo.blockSignals(False)
             return
@@ -462,15 +498,29 @@ class PYSplitWeightLayout(PyouPersistentWindow):
             return
 
         leaf_layers = [l for l in layers if l.num_children == 0]
+        # 用户在 ng GUI 选中的层即使不是叶子层也加入，保证所见即所得
+        if current_layer is not None and not any(l.id == current_layer.id for l in leaf_layers):
+            leaf_layers.insert(0, current_layer)
+
         for l in leaf_layers:
             self.layer_combo.addItem(l.name, l)
+
+        # 默认选中 ng GUI 当前层，回退到第一个叶子层
+        target_index = 0
+        if current_layer is not None:
+            for i in range(self.layer_combo.count()):
+                item_layer = self.layer_combo.itemData(i)
+                if item_layer is not None and item_layer.id == current_layer.id:
+                    target_index = i
+                    break
+        self.layer_combo.setCurrentIndex(target_index)
 
         self.layer_combo.blockSignals(False)
 
         if not leaf_layers:
             mayaPrint.warning("该模型没有可用叶子层（请先在 ngSkinTools2 初始化层）")
         else:
-            self.on_layer_selected(0)
+            self.on_layer_selected(target_index)
 
     def on_layer_selected(self, idx):
         if idx < 0:
@@ -484,6 +534,7 @@ class PYSplitWeightLayout(PyouPersistentWindow):
 
         self.ng_layer = layer.name
         print("Selected ngSkinTools2 Layer: {}".format(self.ng_layer))
+        self._load_layer_joints(layer)
 
         return self.ng_layer
 
