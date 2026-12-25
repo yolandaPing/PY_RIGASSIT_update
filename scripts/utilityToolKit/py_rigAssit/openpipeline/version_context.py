@@ -307,6 +307,7 @@ class FileOperationService(PathService):
     def reference_version(self, version_name, namespace=None):
         path = self.version_path(version_name)
         if namespace is None:
+            # return file_ops.reference_file(path, namespace=":", group_locator=True)
             namespace = _u(version_name).split('.')[0]
         return file_ops.reference_file(path, namespace=namespace, group_locator=True)
 
@@ -484,8 +485,11 @@ class VersionContextMenu(PipelineContext):
             safe_run(lambda: self.file_ops.import_version(version_name))
             _show_info_inview(u'The selected version has been imported', 'yellow')
 
-        def _reference():
-            ns = version_name.split('.')[0]
+        def _reference(namespace=False):
+            if namespace:
+                ns = version_name.split('.')[0]
+            else:
+                ns = ":"
             safe_run(lambda: self.file_ops.reference_version(version_name, namespace=ns))
             _show_info_inview(u'The selected version has been reference', 'yellow')
 
@@ -527,6 +531,7 @@ class VersionContextMenu(PipelineContext):
             open_action = menu.addAction(u" 打开")
             import_action = menu.addAction(u" 导入")
             reference_action = menu.addAction(u" 引用")
+            reference_action1 = menu.addAction(u" namespace 引用")
             menu.addSeparator()
             set_master_action = menu.addAction(u"⚙ Set Master ")
             menu.addSeparator()
@@ -537,6 +542,7 @@ class VersionContextMenu(PipelineContext):
             open_action.triggered.connect(_open)
             import_action.triggered.connect(_import)
             reference_action.triggered.connect(_reference)
+            reference_action1.triggered.connect(partial(_reference, True))
             locate_action.triggered.connect(_locate)
             set_master_action.triggered.connect(_set_master)
             delete_action.triggered.connect(_delete)

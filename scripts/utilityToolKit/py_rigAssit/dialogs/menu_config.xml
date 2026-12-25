@@ -24,7 +24,7 @@
         <item label="Script Editor" enabled="false"/>
         <item label="Maya Script Editor"     command="Maya Script Editor"/>
         <item label="CharcoalEditor2"        command="CharcoalEditor2"/>
-        
+
         <item label="SKIN" enabled="false"/>
         <item label="brSmoothWeights"            command="brSmoothWeights"/>
         <!-- <item label="Skinner"            command="Skinner"/> -->
@@ -34,7 +34,8 @@
         <item label="Compare Groups"         command="Compare Groups"/>
         <item label="BlendShape Exp/Imp"     command="BlendShape Exp/Imp"/>
         <item label="Attr Connect"           command="Attr Connect"/>
-        
+        <item label="Sin Expression"            command="Sin Expression"/>
+
     </menu>
 
     <!-- ============ Goz ============ -->
@@ -78,7 +79,7 @@
         <item label=" InsertJoints "             command="InsertJoints"/>
         <item label=" IKFK Rigging "             command="IKFK Rigging"/>
         <item label=" Follow World "             command="Follow World"/>
-        <item label=" Attribute Edit "           command="Attribute Edit"/>
+        <item label=" Attribute Connect "           command="Attr Connect"/>
         <item label=" Convert Drivenkeys "       command="Convert Drivenkeys"/>
     </marking_menu>
 

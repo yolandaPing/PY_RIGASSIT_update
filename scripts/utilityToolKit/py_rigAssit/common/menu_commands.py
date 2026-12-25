@@ -186,11 +186,7 @@ def keep_linked(ui, keep=False):
 @CommandDispatcher.register("Mirror Skin")
 @decorator.undo
 def mirror_skin(ui, lr=True):
-    popup = __import__(
-        'Popumenus',
-        fromlist=['GUIPopupMenu']
-    ).GUIPopupMenu()
-
+    popup = __import__('Popumenus', fromlist=['GUIPopupMenu']).GUIPopupMenu()
     if lr:
         popup._mirror_skin()
     else:
@@ -314,3 +310,7 @@ def skinner(ui):
     import skinner.window as skinWin
     skinWin.App()
 
+@CommandDispatcher.register("Sin Expression")
+def sinExpression(ui):
+    from ConstrainEdit.sin_Exp import show_ui
+    show_ui()

@@ -194,10 +194,8 @@ mel_translate_py.show()
         <label>ScriptHighlighter</label>
         <icon>/cmdWndIcon.png</icon>
         <type>python</type>
-        <command><![CDATA[import maya.mel as mel
-mel.eval("ScriptEditor;")
-import syntax_jd as syntax_jd
-syntax_jd.wrap()]]></command>
+        <command><![CDATA[from maya.mel import eval;from syntax_jd import wrap
+eval("ScriptEditor;");wrap()]]></command>
     </button>
 
     <button>
