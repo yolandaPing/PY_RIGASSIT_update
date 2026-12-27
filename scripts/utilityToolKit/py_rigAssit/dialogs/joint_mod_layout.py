@@ -537,23 +537,27 @@ class PYJointEditLayout(PyouPersistentWindow):
         main_layout = QtWidgets.QVBoxLayout()
         main_layout.setContentsMargins(4, 0, 4, 0)
         main_layout.setSpacing(4)
-
+        # 由 button_config.xml 生成，可随 Options 一键切中/英；
+        # self.xxx_btn 仍指向同一个按钮，create_connection() 的连接方式不变。
         group1 = QtWidgets.QGroupBox(u"mesh/surface/curve/ffd:")
         layout1 = QtWidgets.QVBoxLayout(group1)
-        self._add_button_rows(layout1, [
-            (("exp_btn", "Export", "main"), ("imp_btn", "Import", "main")),
-            (("batch_exp_btn", "Batch Export", "green"), ("batch_imp_btn", "Batch Import", "green")),
-        ])
+        json_grid = GridButtons("skin_io_json", 2)
+        layout1.addWidget(json_grid)
+        self.exp_btn = json_grid.buttons["Export"]
+        self.imp_btn = json_grid.buttons["Import"]
+        self.batch_exp_btn = json_grid.buttons["Batch Export"]
+        self.batch_imp_btn = json_grid.buttons["Batch Import"]
 
         group2 = QtWidgets.QGroupBox(u"mesh (numpy版):")
         layout2 = QtWidgets.QVBoxLayout(group2)
         self.numpy_widget = QtWidgets.QWidget()
         numpy_layout = QtWidgets.QVBoxLayout(self.numpy_widget)
-        self._add_button_rows(numpy_layout, [
-            (("numpy_exp_btn", "np Export", "main"), ("numpy_imp_btn", "np Import", "main")),
-            (("numpy_batch_exp_btn", "np Batch Export", "green"),
-             ("numpy_batch_imp_btn", "np Batch Import", "green")),
-        ])
+        numpy_grid = GridButtons("skin_io_numpy", 2)
+        numpy_layout.addWidget(numpy_grid)
+        self.numpy_exp_btn = numpy_grid.buttons["np Export"]
+        self.numpy_imp_btn = numpy_grid.buttons["np Import"]
+        self.numpy_batch_exp_btn = numpy_grid.buttons["np Batch Export"]
+        self.numpy_batch_imp_btn = numpy_grid.buttons["np Batch Import"]
         layout2.addWidget(self.numpy_widget)
 
         main_layout.addWidget(group1)

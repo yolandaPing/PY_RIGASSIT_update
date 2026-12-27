@@ -10,6 +10,7 @@ from functools import partial
 import re
 
 from py_rigAssit import QtWidgets, QtCore, QtGui, Widgets, PyouPersistentWindow
+from ui_framework.widgets.button import GridButtons
 from AttrNameUtils import PyAttrUtils
 import GeneralTools.pyRenameFun as pyRename
 import user_defined as _user
@@ -63,23 +64,13 @@ class PYRenameQWidget(QtWidgets.QWidget):
         PY_WIDGEAT.separator(layout, True)
         layout.addWidget(QtWidgets.QLabel("> Quick replacement:"))
 
-        quick_btn_layout1 = QtWidgets.QHBoxLayout()
-        quick_btn_layout2 = QtWidgets.QHBoxLayout()
-        self.remove_prefix_btn = QtWidgets.QPushButton("Remove prefix ")
-        self.remove_suffix_btn = QtWidgets.QPushButton("Remove suffix ")
-        self.remove_first_btn = QtWidgets.QPushButton("Remove First Chr ")
-        self.remove_last_btn = QtWidgets.QPushButton("Remove Last Chr ")
-        self.remove_prefix_btn.setToolTip(u'移除前缀')
-        self.remove_suffix_btn.setToolTip(u'移除后缀')
-        self.remove_first_btn.setToolTip(u'移除第一个对象')
-        self.remove_last_btn.setToolTip(u'移除最后一个对象')
-
-        quick_btn_layout1.addWidget(self.remove_prefix_btn)
-        quick_btn_layout1.addWidget(self.remove_suffix_btn)
-        quick_btn_layout2.addWidget(self.remove_first_btn)
-        quick_btn_layout2.addWidget(self.remove_last_btn)
-        layout.addLayout(quick_btn_layout1)
-        layout.addLayout(quick_btn_layout2)
+        # 由 button_config.xml 的 rename_quick 生成，可随 Options 一键切中/英
+        quick_grid = GridButtons("rename_quick", 2)
+        self.remove_prefix_btn = quick_grid.buttons["Remove prefix "]
+        self.remove_suffix_btn = quick_grid.buttons["Remove suffix "]
+        self.remove_first_btn = quick_grid.buttons["Remove First Chr "]
+        self.remove_last_btn = quick_grid.buttons["Remove Last Chr "]
+        layout.addWidget(quick_grid)
 
         PY_WIDGEAT.separator(layout, True)
         hash_rename_layout, self.hash_name_filed, self.hash_rename_btn = PY_WIDGEAT.create_QLineEdit_row("Hash Rename:",

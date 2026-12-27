@@ -6,6 +6,8 @@
 # .Date....: 2026/4/15 21:59
 # .Finish time:
 from functools import partial
+import os
+import sys
 from py_rigAssit import QtWidgets, QtCore, QtGui, Widgets
 from py_rigAssit.dialogs import base_dir, Help, decorator, mayaPrint
 from ui_framework.widgets.button import GridButtons
@@ -123,14 +125,12 @@ class PYBoxLimitInformation(QtWidgets.QWidget):
 
 class PYGeneralLayout(QtWidgets.QDialog):
 
-
     def __init__(self, parent=None):
         super(PYGeneralLayout, self).__init__(parent)
         self.setWindowTitle("General_mod")
         self.resize(420, 720)
         self.dispatcher = CommandDispatcher()
         self.init_ui()
-
 
     def _add_action_grids(self, section, specs):
         """批量创建 GridButtons，统一连接到 run_action。
@@ -207,6 +207,7 @@ class PYGeneralLayout(QtWidgets.QDialog):
         lay.setContentsMargins(0, 0, 4, 0)
         sec0 = py_widgets.create_section("Quick")
         self._add_action_grids(sec0, [("global_vis", 3), ("node_edit", 3)])
+
         sec2 = py_widgets.create_section("Attribute Edit")
         self._add_action_grids(sec2, [("attribute_edit", 3)])
         sec3 = py_widgets.create_section("Data Import/Export")
@@ -288,7 +289,8 @@ class PYGeneralLayout(QtWidgets.QDialog):
         cbx_layout = QtWidgets.QVBoxLayout()
         self._attr_value_page = QtWidgets.QWidget()
         value_layout = QtWidgets.QHBoxLayout(self._attr_value_page)
-        separator_layout, self.add_separator_name, self.add_separator_btn = py_widgets.create_QLineEdit_row(" ________________: ")
+        separator_layout, self.add_separator_name, self.add_separator_btn = py_widgets.create_QLineEdit_row(
+            " ________________: ")
         self.add_separator_btn.setText("  Add  ")
         self.attr_type_block = py_widgets.create_radiogroup(
             title="Type:",
@@ -308,7 +310,8 @@ class PYGeneralLayout(QtWidgets.QDialog):
         for f in (self.min_value_field, self.max_value_field, self.default_value_field):
             f.setRange(-500, 500)
         self.proxy_cbx = py_widgets.add_checkbox('Is Proxy ?(代理属性不可单独使用)')
-        self.add_attr_hit = py_widgets.create_text(u"Enum first is the attribute name, then the internal object name\nEnum: 第一个名称是属性名，然后开个后全部是内部对象名")
+        self.add_attr_hit = py_widgets.create_text(
+            u"Enum first is the attribute name, then the internal object name\nEnum: 第一个名称是属性名，然后开个后全部是内部对象名")
         name_layout, self.add_attr_name_field = py_widgets.create_QLineEdit_grp("Attribute Name:")
         btn_layout, self.add_attr_apply_btn, add_attr_help_btn = py_widgets.create_Qbuttons(" Apply ")
 
@@ -345,6 +348,15 @@ class PYGeneralLayout(QtWidgets.QDialog):
         lay.setSpacing(6)
 
         sec0 = py_widgets.create_section(u"快速编辑")
+        # 雕刻权重：点击进入/结束雕刻模式，按钮随状态变红 / 复原
+        self._sculpt_active = None
+        sculpt_row = QtWidgets.QHBoxLayout()
+        self.sculpt_weight_btn = self._add_action_row(
+            sculpt_row, [(u"雕刻权重", self.toggle_sculpt_weight, 1, "main")])[0]
+        self.sculpt_weight_btn.setToolTip(
+            u"选中带 skinCluster 的模型、解锁要雕刻的关节后点击；\n"
+            u"修改生成的 sculpt_自动回算权重")
+        sec0.addLayout(sculpt_row)
         self._add_action_grids(sec0, [("mesh_edit", 3)])
 
         sec1 = py_widgets.create_section("Mesh Editor")
@@ -470,6 +482,53 @@ class PYGeneralLayout(QtWidgets.QDialog):
         self.add_separator_btn.clicked.connect(self.create_separator)
         self.add_attr_apply_btn.clicked.connect(self.create_attr)
         self.vlock_apply_btn.clicked.connect(self.apply_attr_vis_lock)
+        # 场景里手动删掉雕刻组时，按钮也能自动复原
+        self._sculpt_timer = QtCore.QTimer(self)
+        self._sculpt_timer.timeout.connect(self._sync_sculpt_btn)
+        self._sculpt_timer.start(1500)
+
+    # ------------------------------------------------------------ 雕刻权重
+    @staticmethod
+    def _sculpt_core():
+        u"""延迟加载雕刻核心，核心文件缺失时也不会拖垮整个 General Dialog。"""
+        try:
+            root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        except NameError:
+            return None
+        core_dir = os.path.join(root, "other_scripts").replace("\\", "/")
+        if core_dir not in sys.path:
+            sys.path.insert(0, core_dir)
+        try:
+            import JointEdit.sculpt_weight_core as sculpt_weight_core
+        except ImportError as exc:
+            mayaPrint.warning(u"[雕刻权重] 找不到 sculpt_weight_core.py (%s): %s" % (core_dir, exc))
+            return None
+        return sculpt_weight_core
+
+    def _set_sculpt_btn_state(self, active):
+        active = bool(active)
+        if active == self._sculpt_active:
+            return
+        self._sculpt_active = active
+        self.sculpt_weight_btn.setText(u"结束雕刻模式" if active else u"雕刻权重")
+        self.sculpt_weight_btn.setStyleSheet(
+            u"QPushButton{background-color:#C0392B; color:#FFFFFF;"
+            u" font-weight:bold; border:1px solid #D8503F;}" if active else u"")
+
+    def _sync_sculpt_btn(self):
+        core = sys.modules.get("sculpt_weight_core")
+        if core is not None:
+            self._set_sculpt_btn_state(core.is_active())
+
+    def toggle_sculpt_weight(self):
+        core = self._sculpt_core()
+        if core is None:
+            return
+        ok, active, msg = core.toggle()
+        if not ok:
+            mayaPrint.warning(msg)
+        mayaPrint.log(u"[雕刻权重] " + msg)
+        self._set_sculpt_btn_state(active)
 
     def _on_general_tab_block_toggled(self, btn_id):
         pages = ((1, self.attribute_page), (2, self.page_widget))
@@ -486,7 +545,8 @@ class PYGeneralLayout(QtWidgets.QDialog):
 
     def _attr_block_toggled(self, btn_id):
         if btn_id == 1:
-            self.add_attr_hit.setText(u"Enum first is the attribute name, then the internal object name\nEnum: 第一个名称是属性名，然后开个后全部是内部对象名")
+            self.add_attr_hit.setText(
+                u"Enum first is the attribute name, then the internal object name\nEnum: 第一个名称是属性名，然后开个后全部是内部对象名")
         else:
             self.add_attr_hit.setText(u"\n批量写入多个属性,属性名称用空格分开")
             # self.add_attr_hit.setVisible(False)
@@ -524,9 +584,11 @@ class PYGeneralLayout(QtWidgets.QDialog):
     def show_vlock_help(self):
         QtWidgets.QMessageBox.information(self, "帮助", "Diaplay\n\n"
                                                       "Translate, Rotate, Scale, Visibility属性显示和隐藏\n")
+
     def show_vis_help(self):
         QtWidgets.QMessageBox.information(self, "帮助", "Lock/Hide Vis\n\n"
                                                       "锁定并隐藏场景里所有曲线的visibility\n")
+
     def show_split_help(self):
         QtWidgets.QMessageBox.information(self, "帮助", "拆分BlendShape目标工具\n\n"
                                                       "1. 选择模型载入Shape\n"
@@ -553,7 +615,7 @@ class PYGeneralLayout(QtWidgets.QDialog):
             max_value = self.max_value_field.value()
             def_value = self.default_value_field.value()
         else:
-            min_value,max_value,def_value = 0,0,0
+            min_value, max_value, def_value = 0, 0, 0
 
         proxy = self.proxy_cbx.isChecked()
 
@@ -570,10 +632,10 @@ class PYGeneralLayout(QtWidgets.QDialog):
     def apply_attr_vis_lock(self):
         datas = {}
         for key, vis_cb, lock_cb in (
-            ("t_info", self.trans_vis_cb, self.trans_lock_cb),
-            ("r_info", self.rotate_vis_cb, self.rotate_lock_cb),
-            ("s_info", self.scale_vis_cb, self.scale_lock_cb),
-            ("v_info", self.vis_vis_cb, self.vis_lock_cb),
+                ("t_info", self.trans_vis_cb, self.trans_lock_cb),
+                ("r_info", self.rotate_vis_cb, self.rotate_lock_cb),
+                ("s_info", self.scale_vis_cb, self.scale_lock_cb),
+                ("v_info", self.vis_vis_cb, self.vis_lock_cb),
         ):
             datas[key] = [vis_cb.isChecked(), lock_cb.isChecked()]
         self.dispatcher.execute("apply attr vis lock", datas)
@@ -591,7 +653,7 @@ class PYGeneralLayout(QtWidgets.QDialog):
                     cmds.setAttr("{}.rotateOrder".format(obj), index)
         finally:
             cmds.undoInfo(closeChunk=True)
-        
+
     def get_ui_values(self):
         return (
             self.divisions_slider.value(),
@@ -606,7 +668,7 @@ class PYGeneralLayout(QtWidgets.QDialog):
 
     def print_info(self):
         divisions, create_ctrl, ctrl_type, name_base, specify_base, base_shape, dest_blsp, pos_dir = self.get_ui_values()
-        print("="*60)
+        print("=" * 60)
         print("Number of Division is:", divisions)
         print("Should create controller:", create_ctrl)
         print("Controller type:", ctrl_type)
@@ -622,7 +684,8 @@ class PYGeneralLayout(QtWidgets.QDialog):
 
     def make_blsp_btn_cmd(self):
         divisions, create_ctrl, ctrl_type, name_base, specify_base, base_shape_text, dest_blsp, pos_dir = self.get_ui_values()
-        split_blendshape_target.make_blsp_btn_cmd(divisions, create_ctrl, ctrl_type, name_base, specify_base, base_shape_text, dest_blsp, pos_dir)
+        split_blendshape_target.make_blsp_btn_cmd(divisions, create_ctrl, ctrl_type, name_base, specify_base,
+                                                  base_shape_text, dest_blsp, pos_dir)
         mayaPrint.log("split successfully.")
 
 

@@ -14,6 +14,7 @@ from py_rigAssit.dialogs import base_dir, icon_dir
 from py_rigAssit.dialogs.MarkingMenuLite import PYMarkingMenuLite
 from py_rigAssit.dialogs.theme_manager import ThemeManager
 from py_rigAssit.common.command_dispatcher import CommandDispatcher
+from ui_framework.widgets import button_lang
 import py_rigAssit.common.menu_commands
 import py_rigAssit.common.commands
 
@@ -26,6 +27,7 @@ _WINDOW_CACHE = None
 
 _MENU_CONFIG_CACHE = None
 _MARKING_CONFIG_CACHE = None
+_MENU_NAME_ZH_CACHE = {}
 _MENU_CONFIG_FILE = "menu_config.xml"
 
 
@@ -165,14 +167,16 @@ def load_menu_config(force_reload=False):
     读取 menu_config.xml 中的 <menu> 节点（带缓存）。
     返回: { menu_name: [item_dict, ...] }
     """
-    global _MENU_CONFIG_CACHE
+    global _MENU_CONFIG_CACHE, _MENU_NAME_ZH_CACHE
     if _MENU_CONFIG_CACHE is not None and not force_reload:
         return _MENU_CONFIG_CACHE
 
     data = {}
+    name_zh = {}
     root = _read_xml_root()
     if root is None:
         _MENU_CONFIG_CACHE = data
+        _MENU_NAME_ZH_CACHE = name_zh
         return data
 
     for menu_el in root:
@@ -186,6 +190,10 @@ def load_menu_config(force_reload=False):
         if not menu_name:
             continue
 
+        zh_name = _to_text(menu_el.get("name_zh"))
+        if zh_name:
+            name_zh[menu_name] = zh_name.strip()
+
         items = []
         for child in menu_el:
             tag = child.tag.lower()
@@ -198,6 +206,7 @@ def load_menu_config(force_reload=False):
                 continue
 
             label = _to_text(child.get("label")) or ""
+            label_zh = _to_text(child.get("label_zh")) or ""
             command = _to_text(child.get("command"))
             if command is not None:
                 command = command.strip() or None
@@ -217,6 +226,7 @@ def load_menu_config(force_reload=False):
             items.append({
                 "type": "item",
                 "label": label.strip(),
+                "label_zh": label_zh.strip(),
                 "command": command,
                 "python": python_target,
                 "args": _parse_args(child.get("args")),
@@ -230,8 +240,16 @@ def load_menu_config(force_reload=False):
         data[menu_name] = items
 
     _MENU_CONFIG_CACHE = data
+    _MENU_NAME_ZH_CACHE = name_zh
     # print("[menu_config] loaded menus: {}".format(list(data.keys())))
     return data
+
+
+def get_menu_name_zh(name):
+    """<menu name_zh="..."> 的中文菜单名；没有配置时返回空字符串。"""
+    if _MENU_NAME_ZH_CACHE is None:
+        load_menu_config()
+    return _MENU_NAME_ZH_CACHE.get(name, "")
 
 def load_marking_config(force_reload=False):
     """
@@ -241,6 +259,7 @@ def load_marking_config(force_reload=False):
     item_dict:
         {
             "label": text_type,
+            "label_zh": text_type,
             "command": text_type or None,
             "args": tuple,
             "enabled": bool,
@@ -284,6 +303,7 @@ def load_marking_config(force_reload=False):
 
             items.append({
                 "label": label,
+                "label_zh": _to_text(child.get("label_zh")) or "",
                 "command": command,
                 "args": args,
                 "enabled": _bool_attr(child, "enabled", True),
@@ -401,6 +421,13 @@ class PYRiggingDialogManager(PyouPersistentWindow):
 
         self.build_ui()
 
+        # 菜单/标记菜单也跟随 button_lang 的一键切换
+        try:
+            button_lang.register(self)
+            self.refresh_language()
+        except:
+            pass
+
         try:
             ThemeManager.apply(self)
         except:
@@ -422,6 +449,8 @@ class PYRiggingDialogManager(PyouPersistentWindow):
 
     def build_menu_bar(self):
 
+        # XML 生成的菜单项：(QAction, 英文, 中文)，供 refresh_language 使用
+        self._menu_i18n = []
         self.menu_bar = QtWidgets.QMenuBar()
 
         try:
@@ -473,6 +502,9 @@ class PYRiggingDialogManager(PyouPersistentWindow):
                 return None
 
             menu = self.menu_bar.addMenu(_to_text(menu_name))
+            self._menu_i18n.append(
+                (menu.menuAction(), menu_name, get_menu_name_zh(menu_name))
+            )
 
             def _make_callback(command, args=None):
                 def _cb(*a, **kw):
@@ -514,6 +546,10 @@ class PYRiggingDialogManager(PyouPersistentWindow):
                 if not item.get("enabled", True):
                     act.setEnabled(False)
 
+                self._menu_i18n.append(
+                    (act, item["label"], item.get("label_zh") or "")
+                )
+
             return menu
 
         about = self.menu_bar.addMenu("About")
@@ -547,6 +583,9 @@ class PYRiggingDialogManager(PyouPersistentWindow):
             callback=self.to_dock_mode)
         add(opt, "Reload Theme",
             callback=self.reload_theme)
+        opt.addSeparator()
+        self.lang_action = add(opt, "", callback=self.toggle_language)
+        self._update_lang_action()
 
         try:
             self.main_layout.setMenuBar(self.menu_bar)
@@ -673,8 +712,13 @@ class PYRiggingDialogManager(PyouPersistentWindow):
         config = load_marking_config()
 
         def _build_pairs(name):
-            """根据 XML 生成 PYMarkingMenuLite 需要的 [(label, callback), ...]"""
+            """返回 ([(英文label, callback), ...], [(英文, 中文), ...])。
+
+            label 恒为英文，中文由 refresh_language 只改按钮显示文字，
+            PYMarkingMenuLite.items / 命令回调都不受影响。
+            """
             pairs = []
+            metas = []
             for item in config.get(name, []):
                 if not item.get("enabled", True):
                     continue
@@ -696,11 +740,25 @@ class PYRiggingDialogManager(PyouPersistentWindow):
                     # 无 command 的项留空操作，避免菜单项消失
                     pairs.append((label, lambda: None))
 
-            return pairs
+                metas.append((label, item.get("label_zh") or ""))
 
-        self.mm_normal = PYMarkingMenuLite(_build_pairs("normal"), self, variant="normal")
-        self.mm_ctrl = PYMarkingMenuLite(_build_pairs("ctrl"), self, variant="ctrl")
-        self.mm_shift = PYMarkingMenuLite(_build_pairs("shift"), self, variant="shift")
+            return pairs, metas
+
+        normal_pairs, normal_meta = _build_pairs("normal")
+        ctrl_pairs, ctrl_meta = _build_pairs("ctrl")
+        shift_pairs, shift_meta = _build_pairs("shift")
+
+        self.mm_normal = PYMarkingMenuLite(normal_pairs, self, variant="normal")
+        self.mm_ctrl = PYMarkingMenuLite(ctrl_pairs, self, variant="ctrl")
+        self.mm_shift = PYMarkingMenuLite(shift_pairs, self, variant="shift")
+
+        # XML 生成的标记菜单按钮：(按钮, 英文, 中文)
+        self._marking_i18n = []
+        for mm, metas in ((self.mm_normal, normal_meta),
+                          (self.mm_ctrl, ctrl_meta),
+                          (self.mm_shift, shift_meta)):
+            for btn, (en, zh) in zip(mm.buttons, metas):
+                self._marking_i18n.append((btn, en, zh))
 
     def show_about(self):
         dlg = PYAboutDialog(self)
@@ -714,6 +772,47 @@ class PYRiggingDialogManager(PyouPersistentWindow):
             ThemeManager.reload(self)
         except:
             pass
+
+    def refresh_language(self):
+        """由 button_lang 通知调用：只替换 menu_config.xml 生成的菜单文字。
+
+        菜单项一律以英文原名创建（return_checkBox 的 name 捕获英文），
+        这里只改显示文本，命令名 / item_id / 标记菜单回调都不变。
+        """
+        zh = button_lang.get_language() == button_lang.LANG_ZH
+
+        for act, en, cn in getattr(self, "_menu_i18n", ()):
+            text = _to_text(cn if (zh and cn) else en)
+            try:
+                if act.text() != text:
+                    act.setText(text)
+            except Exception:
+                pass
+
+        for btn, en, cn in getattr(self, "_marking_i18n", ()):
+            text = _to_text(cn if (zh and cn) else en)
+            try:
+                if btn.text() != text:
+                    btn.setText(text)
+                    # 按中文重新计算按钮尺寸，start() 布局时才不会留空
+                    btn.adjustSize()
+            except Exception:
+                pass
+
+    def _update_lang_action(self):
+        """菜单项文字始终显示「点一下会切到哪种语言」。"""
+        act = getattr(self, "lang_action", None)
+        if act is None:
+            return
+        if button_lang.get_language() == button_lang.LANG_ZH:
+            act.setText(u"切换英文 / English")
+        else:
+            act.setText(u"切换中文 / Chinese")
+
+    def toggle_language(self, *args):
+        """一键切换 button_config.xml 里创建的按钮的中/英显示。"""
+        button_lang.toggle_language()
+        self._update_lang_action()
 
     def to_dock_mode(self):
 

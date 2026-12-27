@@ -22,13 +22,13 @@ dispatcher = CommandDispatcher()
 MAYA_VISON = int(cmds.about(version=True))
 _obj = SelectOrremoveObj()
 
-labels = [u"sec  ", u"vertical", u"tangent", u"IK ", u"FK chain  ", u"chains root", u"chains path"]
-types = ["soft", "vertical", "tangent", "points", "lines", "chains_root", "chains"]
+labels = [u"sec  ", u"vertical", u"single ", u"FK chain  ", u"chains root", u"chains path"]
+types = ["soft", "vertical", "points", "lines", "chains_root", "chains"]
 
 
 class PYSoftWeight_Manager(QtWidgets.QWidget):
-    txts = ('选择点，调节好soft的范围，解锁对应关节', "解锁关节竖直拆分权重", "解锁关节沿这轴向的切面", "解锁所有需要拆分的IK（single/ point）关节",
-            "解锁所有需要拆分的FK（joint chain）关节", "解锁关节链里的父级拆分", "解锁的所有链条按path拆分")
+    txts = ('选择点，调节好soft的范围，解锁对应关节', "解锁关节竖直拆分权重", "解锁所有需要拆分的IK形式（single/ point）关节",
+            "解锁所有需要拆分的FK形式关节", "解锁关节链里的父级拆分", "解锁的所有链条按层级拆分")
 
     def __init__(self, parent=None):
         super(PYSoftWeight_Manager, self).__init__( parent)
@@ -81,7 +81,7 @@ class PYSoftWeight_Manager(QtWidgets.QWidget):
         selected_value_field.setEnabled(False)
         selected_opsition_field.setEnabled(False)
 
-        self.type = PY_WIDGEST.create_radioSelector(labels, columns=4)
+        self.type = PY_WIDGEST.create_radioSelector(labels, columns=3)
         vector = PY_WIDGEST.create_radioSelector(["X", "Y", "Z"], columns=3)
         vector.valueChanged.connect(self.on_vector_map_changed)
         self.hit_txt = PY_WIDGEST.create_text('{}'.format(self.txts[0]))

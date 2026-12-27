@@ -3,46 +3,55 @@
     <category name="joint_quick">
         <button>
             <label>Show Axis</label>
+            <label_zh>显示轴向</label_zh>
             <tooltip><![CDATA[]]></tooltip>
             <color><![CDATA[]]></color>
         </button>
         <button>
             <label>Hide Axis</label>
+            <label_zh>隐藏轴向</label_zh>
             <tooltip><![CDATA[]]></tooltip>
             <color><![CDATA[]]></color>
         </button>
         <button>
             <label>Zero Axis</label>
+            <label_zh>清零轴向</label_zh>
             <tooltip><![CDATA[清零jointOrient]]></tooltip>
             <color><![CDATA[]]></color>
         </button>
         <button>
             <label>Show Joint</label>
+            <label_zh>显示骨骼</label_zh>
             <tooltip><![CDATA[显示骨骼]]></tooltip>
             <color><![CDATA[]]></color>
         </button>
         <button>
             <label>Hide Joint</label>
+            <label_zh>隐藏骨骼</label_zh>
             <tooltip><![CDATA[隐藏骨骼]]></tooltip>
             <color><![CDATA[]]></color>
         </button>
         <button>
             <label>Quick Orient</label>
+            <label_zh>快速朝向</label_zh>
             <tooltip><![CDATA[快速骨骼朝向处理]]></tooltip>
             <color><![CDATA[]]></color>
         </button>
         <button>
             <label>World</label>
+            <label_zh>世界</label_zh>
             <tooltip><![CDATA[世界模式]]></tooltip>
             <color><![CDATA[cld_main]]></color>
         </button>
         <button>
             <label>Return</label>
+            <label_zh>还原</label_zh>
             <tooltip><![CDATA[恢复原状态]]></tooltip>
             <color><![CDATA[cld_main]]></color>
         </button>
         <button>
             <label>Orient</label>
+            <label_zh>定向工具</label_zh>
             <tooltip><![CDATA[骨骼定向工具]]></tooltip>
             <color><![CDATA[cld_main]]></color>
         </button>
@@ -51,41 +60,49 @@
     <category name="joint_edit">
         <button>
             <label>Select Child joints</label>
+            <label_zh>选择子关节</label_zh>
             <tooltip><![CDATA[选择所有子关节]]></tooltip>
             <color><![CDATA[cld]]></color>
         </button>
         <button>
             <label>Select Skin joints</label>
+            <label_zh>选择权重关节</label_zh>
             <tooltip><![CDATA[选择权重关节]]></tooltip>
             <color><![CDATA[cld]]></color>
         </button>
         <button>
             <label>Inherits Transform</label>
+            <label_zh>继承变换</label_zh>
             <tooltip><![CDATA[]]></tooltip>
             <color><![CDATA[cld]]></color>
         </button>
         <button>
             <label>Segment Scale Compensate</label>
+            <label_zh>分段缩放补偿</label_zh>
             <tooltip><![CDATA[]]></tooltip>
             <color><![CDATA[cld]]></color>
         </button>
         <button>
             <label>Store Skin Temp</label>
+            <label_zh>暂存权重</label_zh>
             <tooltip><![CDATA[快速存储权重]]></tooltip>
             <color><![CDATA[cld_main]]></color>
         </button>
         <button>
             <label>Restore Skin Temp</label>
+            <label_zh>恢复权重</label_zh>
             <tooltip><![CDATA[恢复权重（无需选择对象）]]></tooltip>
             <color><![CDATA[cld_main]]></color>
         </button>
         <button>
             <label>Resrt Skined Pose</label>
+            <label_zh>重置蒙皮姿势</label_zh>
             <tooltip><![CDATA[重置蒙皮]]></tooltip>
             <color><![CDATA[green]]></color>
         </button>
         <button>
             <label>Remove unInfluences</label>
+            <label_zh>移除无效骨骼</label_zh>
             <tooltip><![CDATA[移除场景里skinCluster没有权重的关节]]></tooltip>
             <color><![CDATA[green]]></color>
         </button>
@@ -94,16 +111,19 @@
     <category name="center_create">
         <button>
             <label>center > joint</label>
+            <label_zh>中心→关节</label_zh>
             <tooltip><![CDATA[选择点线面创建轴心关节]]></tooltip>
             <color><![CDATA[cld]]></color>
         </button>
         <button>
             <label>mesh > Bind</label>
+            <label_zh>模型→绑定</label_zh>
             <tooltip><![CDATA[选择模型单独绑定]]></tooltip>
             <color><![CDATA[cld]]></color>
         </button>
         <button>
             <label>point > joint</label>
+            <label_zh>点→关节</label_zh>
             <tooltip><![CDATA[选择点创建关节]]></tooltip>
             <color><![CDATA[cld]]></color>
         </button>
@@ -112,16 +132,19 @@
     <category name="joint_create">
         <button>
             <label>curve > joint</label>
+            <label_zh>曲线→关节</label_zh>
             <tooltip><![CDATA[曲线创建关节]]></tooltip>
             <color><![CDATA[cld_main]]></color>
         </button>
         <button>
             <label>joints > curve</label>
+            <label_zh>关节→曲线</label_zh>
             <tooltip><![CDATA[关节链创建曲线]]></tooltip>
             <color><![CDATA[cld]]></color>
         </button>
         <button>
             <label>InsertJoints</label>
+            <label_zh>插入关节</label_zh>
             <tooltip><![CDATA[插入关节, 选择起始关节]]></tooltip>
             <color><![CDATA[cld_main]]></color>
         </button>
@@ -130,16 +153,19 @@
     <category name="joint_skin">
         <button>
             <label>Tubes pro</label>
+            <label_zh>Tubes 管道</label_zh>
             <tooltip><![CDATA[curves from tubes管道生成曲线/关节]]></tooltip>
             <color><![CDATA[cld]]></color>
         </button>
         <button>
             <label>Soft add ctrl</label>
+            <label_zh>软选加骨骼</label_zh>
             <tooltip><![CDATA[软选创建权重关节（需要解锁分摊权重的关节）]]></tooltip>
             <color><![CDATA[cld]]></color>
         </button>
         <button>
             <label>Auto IK Weight</label>
+            <label_zh>自动 IK 权重</label_zh>
             <tooltip><![CDATA[选择模型自动权重（参与权重的关节需要按顺序的）]]></tooltip>
             <color><![CDATA[cld_main]]></color>
         </button>
@@ -148,32 +174,38 @@
     <category name="joint_Make">
         <button>
             <label>To Parent</label>
+            <label_zh>层级化</label_zh>
             <tooltip><![CDATA[将选择的对象层级化]]></tooltip>
             <color><![CDATA[cld_main]]></color>
         </button>
         <button>
             <label>Make Group</label>
+            <label_zh>创建组</label_zh>
             <tooltip><![CDATA[添加组]]></tooltip>
             <color><![CDATA[cld_main]]></color>
         </button>
         <button>
             <label>snape center</label>
+            <label_zh>吸附中心</label_zh>
             <tooltip><![CDATA[将对象吸附到所选模型点|线|面的轴心
 先选择参考模型的点|线|面 + 被吸附对象]]></tooltip>
             <color><![CDATA[cld]]></color>
         </button>
         <button>
             <label>Make Follow</label>
+            <label_zh>创建跟随</label_zh>
             <tooltip><![CDATA[添加组]]></tooltip>
             <color><![CDATA[cld_main]]></color>
         </button>
         <button>
             <label>Make Global</label>
+            <label_zh>创建 Global</label_zh>
             <tooltip><![CDATA[添加Global属性：仅适用于此工具添加的控制器层级和ADV 的FK控制器器]]></tooltip>
             <color><![CDATA[cld_main]]></color>
         </button>
         <button>
             <label>Make Pivot</label>
+            <label_zh>创建轴心</label_zh>
             <tooltip><![CDATA[添加轴心位移控制]]></tooltip>
             <color><![CDATA[cld_main]]></color>
         </button>
@@ -182,21 +214,25 @@
     <category name="curve_edit">
         <button>
             <label>Mirror L/R</label>
+            <label_zh>左右镜像</label_zh>
             <tooltip><![CDATA[选择需要镜像的控制器(L)镜像形态到它的对边(R)]]></tooltip>
             <color><![CDATA[cld]]></color>
         </button>
         <button>
             <label>Mirror self</label>
+            <label_zh>自身镜像</label_zh>
             <tooltip><![CDATA[选中曲线镜像自身 +x > -x]]></tooltip>
             <color><![CDATA[null]]></color>
         </button>
         <button>
             <label>build Curve</label>
+            <label_zh>创建曲线</label_zh>
             <tooltip><![CDATA[根据选中对象位置创建曲线]]></tooltip>
             <color><![CDATA[cld]]></color>
         </button>
         <button>
             <label>Vis</label>
+            <label_zh>显隐形态</label_zh>
             <tooltip><![CDATA[显示/隐藏曲线shape]]></tooltip>
             <color><![CDATA[cld]]></color>
         </button>
@@ -205,31 +241,37 @@
     <category name="attribute_edit">
         <button>
             <label>Shift Up</label>
+            <label_zh>属性上移</label_zh>
             <tooltip><![CDATA[属性上移]]></tooltip>
             <color><![CDATA[cld]]></color>
         </button>
         <button>
             <label>Shift Down</label>
+            <label_zh>属性下移</label_zh>
             <tooltip><![CDATA[属性下移]]></tooltip>
             <color><![CDATA[cld]]></color>
         </button>
         <button>
             <label>Move value</label>
+            <label_zh>移动属性值</label_zh>
             <tooltip><![CDATA[移动属性值到父级]]></tooltip>
             <color><![CDATA[cld]]></color>
         </button>
         <button>
             <label>Attr Store</label>
+            <label_zh>暂存属性</label_zh>
             <tooltip><![CDATA[储存当前选中对的T R S 属性]]></tooltip>
             <color><![CDATA[cld]]></color>
         </button>
         <button>
             <label>Attr Return</label>
+            <label_zh>恢复属性</label_zh>
             <tooltip><![CDATA[返回储存对象的 T R S 属性]]></tooltip>
             <color><![CDATA[cld]]></color>
         </button>
         <button>
             <label>Copy Attr</label>
+            <label_zh>拷贝属性</label_zh>
             <tooltip><![CDATA[Select your transforms that you want to duplicate to first,
 lastly select the source transform with attributes you want to duplicate and run the script.
 选择需要拷贝的对象，加选拷贝源，然后选择属性通道里需要拷贝的属性名称]]></tooltip>
@@ -237,11 +279,13 @@ lastly select the source transform with attributes you want to duplicate and run
         </button>
         <button>
             <label>Copy Piovt</label>
+            <label_zh>拷贝轴心</label_zh>
             <tooltip><![CDATA[拷贝轴心位置（选择源对象+需要拷贝的对象）]]></tooltip>
             <color><![CDATA[cld]]></color>
         </button>
         <button>
             <label>Set Default</label>
+            <label_zh>设为默认</label_zh>
             <tooltip><![CDATA[设置mainChannelBox当前选择的属性值为默认值]]></tooltip>
             <color><![CDATA[cld]]></color>
         </button>
@@ -250,16 +294,19 @@ lastly select the source transform with attributes you want to duplicate and run
     <category name="node_edit">
         <button>
             <label>Remove Double</label>
+            <label_zh>去除双倍</label_zh>
             <tooltip><![CDATA[权重逆矩阵去除双倍]]></tooltip>
             <color><![CDATA[cld]]></color>
         </button>
         <button>
             <label>Rename SkinNode</label>
+            <label_zh>重命名蒙皮节点</label_zh>
             <tooltip><![CDATA[重命名蒙皮节点]]></tooltip>
             <color><![CDATA[cld]]></color>
         </button>
         <button>
             <label>Rename BsNode</label>
+            <label_zh>重命名 BS 节点</label_zh>
             <tooltip><![CDATA[重命名blendshape节点]]></tooltip>
             <color><![CDATA[cld]]></color>
         </button>
@@ -268,11 +315,13 @@ lastly select the source transform with attributes you want to duplicate and run
     <category name="js_cutPlane">
         <button>
             <label>Create Cut Plan</label>
+            <label_zh>创建切割面</label_zh>
             <tooltip><![CDATA[选择需要切割得模型，生成plan]]></tooltip>
             <color><![CDATA[cld]]></color>
         </button>
         <button>
             <label>Cut Mesh</label>
+            <label_zh>切割模型</label_zh>
             <tooltip><![CDATA[]]></tooltip>
             <color><![CDATA[cld]]></color>
         </button>
@@ -281,16 +330,19 @@ lastly select the source transform with attributes you want to duplicate and run
     <category name="global_vis">
         <button>
             <label>Global ctrl</label>
+            <label_zh>全局控制器</label_zh>
             <tooltip><![CDATA[创建Global/Master控制器*(可去往PY_RIGASSIT/files/更改Global_Ctrl.ma里的内容)]]></tooltip>
             <color><![CDATA[cld_yellow]]></color>
         </button>
         <button>
             <label>Create visibility</label>
+            <label_zh>创建显隐控制</label_zh>
             <tooltip><![CDATA[创建visibility_ctrl]]></tooltip>
             <color><![CDATA[cld_yellow]]></color>
         </button>
         <button>
             <label>Connect Mesh</label>
+            <label_zh>连接模型</label_zh>
             <tooltip><![CDATA[visibility connect Mesh]]></tooltip>
             <color><![CDATA[cld_yellow]]></color>
         </button>
@@ -299,33 +351,39 @@ lastly select the source transform with attributes you want to duplicate and run
     <category name="mesh_edit">
         <button>
             <label>Fip Shape</label>
+            <label_zh>反转形态</label_zh>
             <tooltip><![CDATA[select targets + source 反转目标体: 选择目标模型 + 源模型]]></tooltip>
             <color><![CDATA[cld]]></color>
         </button>
         <button>
             <label>Correct Shape</label>
+            <label_zh>矫正形态</label_zh>
             <tooltip><![CDATA[反算矫正目标体: 源模型 + 目标模型]]></tooltip>
             <color><![CDATA[cld]]></color>
         </button>
         <button>
             <label>Split Shape</label>
+            <label_zh>拆分形态</label_zh>
             <tooltip><![CDATA[权重拆分目标体: 源模型 + 目标模型]]></tooltip>
             <color><![CDATA[cld]]></color>
         </button>
         <button>
             <label>Move local</label>
+            <label_zh>局部移动点</label_zh>
             <tooltip><![CDATA[移动点位置: select the point at the position to be moved + the source model
 选择需要移动模型的点，加选base模型]]></tooltip>
             <color><![CDATA[cld]]></color>
         </button>
         <button>
             <label>Move world</label>
+            <label_zh>世界移动点</label_zh>
             <tooltip><![CDATA[移动点位置: select the point at the position to be moved + the source model
 选择需要移动模型的点，加选base模型]]></tooltip>
             <color><![CDATA[cld]]></color>
         </button>
         <button>
             <label>UV move Shape</label>
+            <label_zh>UV 传递形态</label_zh>
             <tooltip><![CDATA[根据uv传递形态：选中目标模型 + 源模型]]></tooltip>
             <color><![CDATA[cld]]></color>
         </button>
@@ -334,31 +392,37 @@ lastly select the source transform with attributes you want to duplicate and run
     <category name="data_edit">
         <button>
             <label>Export curve</label>
+            <label_zh>导出曲线</label_zh>
             <tooltip><![CDATA[选中曲线导出点位置]]></tooltip>
             <color><![CDATA[cld]]></color>
         </button>
         <button>
             <label>Export Pos</label>
+            <label_zh>导出位置</label_zh>
             <tooltip><![CDATA[选中对象导出位置]]></tooltip>
             <color><![CDATA[cld]]></color>
         </button>
         <button>
             <label>Export SDK</label>
+            <label_zh>导出 SDK</label_zh>
             <tooltip><![CDATA[选中SDK节点导出信息]]></tooltip>
             <color><![CDATA[cld]]></color>
         </button>
         <button>
             <label>Import curve</label>
+            <label_zh>导入曲线</label_zh>
             <tooltip><![CDATA[导入储存的曲线点位置]]></tooltip>
             <color><![CDATA[cld]]></color>
         </button>
         <button>
             <label>Import Pos</label>
+            <label_zh>导入位置</label_zh>
             <tooltip><![CDATA[导入储存对象的位置]]></tooltip>
             <color><![CDATA[cld]]></color>
         </button>
         <button>
             <label>Import SDK</label>
+            <label_zh>导入 SDK</label_zh>
             <tooltip><![CDATA[导入储存sdk信息]]></tooltip>
             <color><![CDATA[cld]]></color>
         </button>
@@ -367,63 +431,159 @@ lastly select the source transform with attributes you want to duplicate and run
     <category name="artist_tool">
         <button>
             <label>Create Ctrls</label>
+            <label_zh>创建控制器</label_zh>
             <tooltip><![CDATA[Create Ctrls]]></tooltip>
             <color><![CDATA[cld]]></color>
         </button>
         <button>
             <label>abSymMesh</label>
+            <label_zh>abSymMesh</label_zh>
             <tooltip><![CDATA[镜像模型工具]]></tooltip>
             <color><![CDATA[cld]]></color>
         </button>
         <button>
             <label>Quick rename</label>
+            <label_zh>快速重命名</label_zh>
             <tooltip><![CDATA[重命名工具]]></tooltip>
             <color><![CDATA[cld]]></color>
         </button>
         <button>
             <label>QuadRemesher</label>
+            <label_zh>QuadRemesher</label_zh>
             <tooltip><![CDATA[模型重拓扑神器]]></tooltip>
             <color><![CDATA[cld]]></color>
         </button>
         <button>
             <label>intersecSolver</label>
+            <label_zh>交叉求解器</label_zh>
             <tooltip><![CDATA[交叉求解器]]></tooltip>
             <color><![CDATA[cld]]></color>
         </button>
         <button>
             <label>muscleTool</label>
+            <label_zh>肌肉工具</label_zh>
             <tooltip><![CDATA[肌肉工具]]></tooltip>
             <color><![CDATA[cld]]></color>
         </button>
         <button>
             <label>CurveFromTubes</label>
+            <label_zh>模型生成关节</label_zh>
             <tooltip><![CDATA[根据模型创建关节]]></tooltip>
             <color><![CDATA[cld]]></color>
         </button>
         <button>
             <label>Curve_Rigger</label>
+            <label_zh>曲线绑定</label_zh>
             <tooltip><![CDATA[曲线绑定]]></tooltip>
             <color><![CDATA[cld]]></color>
         </button>
         <button>
             <label>Ribbon_Nacho</label>
+            <label_zh>曲面绑定</label_zh>
             <tooltip><![CDATA[曲面绑定]]></tooltip>
             <color><![CDATA[cld]]></color>
         </button>
         <button>
             <label>CopySDK</label>
+            <label_zh>拷贝 SDK</label_zh>
             <tooltip><![CDATA[拷贝SDK]]></tooltip>
             <color><![CDATA[cld]]></color>
         </button>
         <button>
             <label>UKDPEyelidRig</label>
+            <label_zh>眼皮绑定</label_zh>
             <tooltip><![CDATA[眼皮绑定]]></tooltip>
             <color><![CDATA[cld]]></color>
         </button>
         <button>
             <label>EyelidRig</label>
+            <label_zh>眼皮绑定</label_zh>
             <tooltip><![CDATA[眼皮绑定]]></tooltip>
             <color><![CDATA[cld]]></color>
+        </button>
+    </category>
+
+    <!-- ============ rename_dialog: Quick replacement 四个按钮 ============ -->
+    <category name="rename_quick">
+        <button>
+            <label>Remove prefix </label>
+            <label_zh>移除前缀</label_zh>
+            <tooltip><![CDATA[移除前缀]]></tooltip>
+            <color><![CDATA[]]></color>
+        </button>
+        <button>
+            <label>Remove suffix </label>
+            <label_zh>移除后缀</label_zh>
+            <tooltip><![CDATA[移除后缀]]></tooltip>
+            <color><![CDATA[]]></color>
+        </button>
+        <button>
+            <label>Remove First Chr </label>
+            <label_zh>移除首字符</label_zh>
+            <tooltip><![CDATA[移除第一个对象]]></tooltip>
+            <color><![CDATA[]]></color>
+        </button>
+        <button>
+            <label>Remove Last Chr </label>
+            <label_zh>移除尾字符</label_zh>
+            <tooltip><![CDATA[移除最后一个对象]]></tooltip>
+            <color><![CDATA[]]></color>
+        </button>
+    </category>
+
+    <!-- ============ joint_mod_layout: 权重导入导出 (json版) ============ -->
+    <category name="skin_io_json">
+        <button>
+            <label>Export</label>
+            <label_zh>导出</label_zh>
+            <tooltip><![CDATA[导出选中对象的蒙皮权重(json)]]></tooltip>
+            <color><![CDATA[main]]></color>
+        </button>
+        <button>
+            <label>Import</label>
+            <label_zh>导入</label_zh>
+            <tooltip><![CDATA[导入蒙皮权重(json)]]></tooltip>
+            <color><![CDATA[main]]></color>
+        </button>
+        <button>
+            <label>Batch Export</label>
+            <label_zh>批量导出</label_zh>
+            <tooltip><![CDATA[批量导出蒙皮权重(json)]]></tooltip>
+            <color><![CDATA[green]]></color>
+        </button>
+        <button>
+            <label>Batch Import</label>
+            <label_zh>批量导入</label_zh>
+            <tooltip><![CDATA[批量导入蒙皮权重(json)]]></tooltip>
+            <color><![CDATA[green]]></color>
+        </button>
+    </category>
+
+    <!-- ============ joint_mod_layout: 权重导入导出 (numpy版) ============ -->
+    <category name="skin_io_numpy">
+        <button>
+            <label>np Export</label>
+            <label_zh>导出(np)</label_zh>
+            <tooltip><![CDATA[导出选中对象的蒙皮权重(numpy)]]></tooltip>
+            <color><![CDATA[main]]></color>
+        </button>
+        <button>
+            <label>np Import</label>
+            <label_zh>导入(np)</label_zh>
+            <tooltip><![CDATA[导入蒙皮权重(numpy)]]></tooltip>
+            <color><![CDATA[main]]></color>
+        </button>
+        <button>
+            <label>np Batch Export</label>
+            <label_zh>批量导出(np)</label_zh>
+            <tooltip><![CDATA[批量导出蒙皮权重(numpy)]]></tooltip>
+            <color><![CDATA[green]]></color>
+        </button>
+        <button>
+            <label>np Batch Import</label>
+            <label_zh>批量导入(np)</label_zh>
+            <tooltip><![CDATA[批量导入蒙皮权重(numpy)]]></tooltip>
+            <color><![CDATA[green]]></color>
         </button>
     </category>
 </config>

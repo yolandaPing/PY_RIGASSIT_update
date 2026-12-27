@@ -2,85 +2,85 @@
 <menus>
 
     <!-- ============ Clear ============ -->
-    <menu name="Clear">
-        <item label="Clean NameSpace"        command="Clean NameSpace"         bold="true"/>
-        <item label="Optimize Scene"         command="Optimize Scene"/>
+    <menu name="Clear" name_zh="清理">
+        <item label="Clean NameSpace" label_zh="清理空间命名"        command="Clean NameSpace"         bold="true"/>
+        <item label="Optimize Scene" label_zh="优化场景"         command="Optimize Scene"/>
         <separator/>
-        <item label="Check Scene Name"       command="Check Scene Name"        bold="true"/>
-        <item label="Delete Unused Nodes"    command="Delete Unused Nodes"     bold="true"/>
-        <item label="Delete unknown Node"    command="Delete unknown Node"     bold="true"/>
-        <item label="Delete unUsedOrig"      command="Delete unUsedOrig"       bold="true"/>
+        <item label="Check Scene Name" label_zh="检查场景命名"       command="Check Scene Name"        bold="true"/>
+        <item label="Delete Unused Nodes" label_zh="删除无用节点"    command="Delete Unused Nodes"     bold="true"/>
+        <item label="Delete unknown Node" label_zh="删除未知节点"    command="Delete unknown Node"     bold="true"/>
+        <item label="Delete unUsedOrig" label_zh="删除未用 Orig"      command="Delete unUsedOrig"       bold="true"/>
         <separator/>
-        <item label="Delete unDisplayPoint"  command="Delete unDisplayPoint"/>
-        <item label="Delete unUsedPlug"      command="Delete unUsedPlug"/>
-        <item label="Delete unUsedDagPose"   command="Delete unUsedDagPose"/>
-        <item label="UnLockNode selected"    command="UnLockNode selected"/>
-        <item label="UnLockNode Scene"       command="UnLockNode Scene"        bold="true"/>
-        <item label="UnLock initialShading"  command="UnLock initialShading"   bold="true"/>
+        <item label="Delete unDisplayPoint" label_zh="删除显示异常点"  command="Delete unDisplayPoint"/>
+        <item label="Delete unUsedPlug" label_zh="删除未用 Plug"      command="Delete unUsedPlug"/>
+        <item label="Delete unUsedDagPose" label_zh="删除未用 DagPose"   command="Delete unUsedDagPose"/>
+        <item label="UnLockNode selected" label_zh="解锁选中节点"    command="UnLockNode selected"/>
+        <item label="UnLockNode Scene" label_zh="解锁场景节点"       command="UnLockNode Scene"        bold="true"/>
+        <item label="UnLock initialShading" label_zh="解锁初始材质"  command="UnLock initialShading"   bold="true"/>
     </menu>
 
     <!-- ============ Tool ============ -->
-    <menu name="Tool">
-        <item label="Script Editor" enabled="false"/>
-        <item label="Maya Script Editor"     command="Maya Script Editor"/>
-        <item label="CharcoalEditor2"        command="CharcoalEditor2"/>
+    <menu name="Tool" name_zh="工具">
+        <item label="Script Editor" label_zh="脚本编辑器" enabled="false"/>
+        <item label="Maya Script Editor" label_zh="Maya 脚本编辑器"     command="Maya Script Editor"/>
+        <item label="CharcoalEditor2" label_zh="CharcoalEditor2"        command="CharcoalEditor2"/>
 
-        <item label="SKIN" enabled="false"/>
-        <item label="brSmoothWeights"            command="brSmoothWeights"/>
+        <item label="SKIN" label_zh="蒙皮" enabled="false"/>
+        <item label="brSmoothWeights" label_zh="brSmoothWeights"            command="brSmoothWeights"/>
         <!-- <item label="Skinner"            command="Skinner"/> -->
 
-        <item label="OTHER" enabled="false"/>
-        <item label="Curve Snape"            command="Curve Snape"/>
-        <item label="Compare Groups"         command="Compare Groups"/>
-        <item label="BlendShape Exp/Imp"     command="BlendShape Exp/Imp"/>
-        <item label="Attr Connect"           command="Attr Connect"/>
-        <item label="Sin Expression"            command="Sin Expression"/>
+        <item label="OTHER" label_zh="其他" enabled="false"/>
+        <item label="Curve Snape" label_zh="曲线吸附工具"            command="Curve Snape"/>
+        <item label="Compare Groups" label_zh="比较组工具"         command="Compare Groups"/>
+        <item label="BlendShape Exp/Imp" label_zh="BlendShape 导入导出"     command="BlendShape Exp/Imp"/>
+        <item label="Attr Connect" label_zh="属性连接工具"           command="Attr Connect"/>
+        <item label="Sin Expression" label_zh="摆动工具"            command="Sin Expression"/>
 
     </menu>
 
     <!-- ============ Goz ============ -->
-    <menu name="Goz">
-        <item label="GN Export"              python="GN_ImportExport.GN_scripts.GN_Export.GN_Export" args="False" icon="GN_Export.png"/>
-        <item label="GN Import"              python="GN_ImportExport.GN_scripts.GN_Import.GN_Import" args="False" icon="GN_Import.png"/>
-        <item label="GN Export (Option)" python="GN_ImportExport.GN_scripts.GN_Export.GN_Export" args="True"  icon="GN_Export.png"/>
-        <item label="GN Import (Option)" python="GN_ImportExport.GN_scripts.GN_Import.GN_Import" args="True"  icon="GN_Import.png"/>
+    <menu name="Goz" name_zh="Goz">
+        <item label="GN Export" label_zh="GN 导出"              python="GN_ImportExport.GN_scripts.GN_Export.GN_Export" args="False" icon="GN_Export.png"/>
+        <item label="GN Import" label_zh="GN 导入"              python="GN_ImportExport.GN_scripts.GN_Import.GN_Import" args="False" icon="GN_Import.png"/>
+        <item label="GN Export (Option)" label_zh="GN 导出(选项)" python="GN_ImportExport.GN_scripts.GN_Export.GN_Export" args="True"  icon="GN_Export.png"/>
+        <item label="GN Import (Option)" label_zh="GN 导入(选项)" python="GN_ImportExport.GN_scripts.GN_Import.GN_Import" args="True"  icon="GN_Import.png"/>
         <separator/>
-        <item label="GN Clean Cache"         python="GN_ImportExport.GN_scripts.GN_ImportExportCleanup.GN_ImportExportCleanup" icon="GN_ImportExportCleanup.png"/>
+        <item label="GN Clean Cache" label_zh="GN 清理缓存"         python="GN_ImportExport.GN_scripts.GN_ImportExportCleanup.GN_ImportExportCleanup" icon="GN_ImportExportCleanup.png"/>
     </menu>
 
     <!-- name: normal / ctrl / shift 分别对应三种修饰键 -->
 
     <marking_menu name="normal">
-        <item label=" select skin joint "        command="Select Skin joints"/>
-        <item label=" select child joint "       command="Select Child joints"/>
-        <item label=" make group "               command="Make Group"/>
-        <item label=" mirror skin L > R "       command="Mirror Skin"/>
-        <item label=" copy skin "                command="Copy Skin"/>
-        <item label=" combine skinWeight "       command="Combine Skinweight"/>
-        <item label=" Resrt Skin Pose "          command="Resrt Skined Pose"/>
-        <item label=" Remove unInfluences "      command="Remove unInfluences"/>
+        <item label=" select skin joint " label_zh=" 选择蒙皮关节 "        command="Select Skin joints"/>
+        <item label=" select child joint " label_zh=" 选择子关节 "       command="Select Child joints"/>
+        <item label=" make group " label_zh=" 创建组 "               command="Make Group"/>
+        <item label=" mirror skin L > R " label_zh=" 镜像权重 L>R "       command="Mirror Skin"/>
+        <item label=" copy skin " label_zh=" 拷贝权重 "                command="Copy Skin"/>
+        <item label=" combine skinWeight " label_zh=" 合并权重 "       command="Combine Skinweight"/>
+        <item label=" Resrt Skin Pose " label_zh=" 重置蒙皮姿势 "          command="Resrt Skined Pose"/>
+        <item label=" Remove unInfluences " label_zh=" 移除无效骨骼 "      command="Remove unInfluences"/>
     </marking_menu>
 
     <marking_menu name="ctrl">
-        <item label=" curve link "               command="Curve Keep Linked" args="False"/>
-        <item label=" curve keep link "          command="Curve Keep Linked" args="True"/>
-        <item label=" surface link "             command="Linked Surface"/>
-        <item label=" select input node "        command="Select Input Node"/>
-        <item label=" delete orig node "         command="Delete Orig Nodes"/>
-        <item label=" create joint "             command="Create Joints"/>
-        <item label=" joint add shape "          command="Joints Add Shape"/>
-        <item label=" curve create joints "      command="Curve Create Joint"/>
+        <item label=" curve link " label_zh=" 曲线连接 "               command="Curve Keep Linked" args="False"/>
+        <item label=" curve keep link " label_zh=" 曲线保持连接 "          command="Curve Keep Linked" args="True"/>
+        <item label=" surface link " label_zh=" 曲面连接 "             command="Linked Surface"/>
+        <item label=" select input node " label_zh=" 选择输入节点 "        command="Select Input Node"/>
+        <item label=" delete orig node " label_zh=" 删除 Orig 节点 "         command="Delete Orig Nodes"/>
+        <item label=" create joint " label_zh=" 创建关节 "             command="Create Joints"/>
+        <item label=" joint add shape " label_zh=" 关节加形态 "          command="Joints Add Shape"/>
+        <item label=" curve create joints " label_zh=" 曲线创建关节 "      command="Curve Create Joint"/>
     </marking_menu>
 
     <marking_menu name="shift">
-        <item label=" Mirror Skin "           command="Mirror Skin" args="False"/>
-        <item label=" Rename"                    command="Rename"/>
-        <item label=" Joint Orient "             command="Joint Orient"/>
-        <item label=" InsertJoints "             command="InsertJoints"/>
-        <item label=" IKFK Rigging "             command="IKFK Rigging"/>
-        <item label=" Follow World "             command="Follow World"/>
-        <item label=" Attribute Connect "           command="Attr Connect"/>
-        <item label=" Convert Drivenkeys "       command="Convert Drivenkeys"/>
+        <item label=" Mirror Skin " label_zh=" 镜像权重 "           command="Mirror Skin" args="False"/>
+        <item label=" Quick Rename" label_zh=" 快捷重命名"                    command="Rename"/>
+        <item label=" Joint Orient " label_zh=" 关节朝向 "             command="Joint Orient"/>
+        <item label=" InsertJoints " label_zh=" 插入关节 "             command="InsertJoints"/>
+        <item label=" Sway Expression " label_zh=" 摆动工具 "             command="Sin Expression"/>
+        <item label=" Follow World " label_zh=" 跟随世界 "             command="Follow World"/>
+        <item label=" Attribute Connect " label_zh=" 属性连接 "           command="Attr Connect"/>
+        <item label=" Convert Drivenkeys " label_zh=" 转换驱动关键帧 "       command="Convert Drivenkeys"/>
     </marking_menu>
 
 </menus>
