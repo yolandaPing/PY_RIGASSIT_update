@@ -10,7 +10,8 @@ from functools import partial
 import re
 
 from py_rigAssit import QtWidgets, QtCore, QtGui, Widgets, PyouPersistentWindow
-from ui_framework.widgets.button import GridButtons
+from ui_framework.widgets.button import GridButtons, BTN_CFG
+from ui_framework.widgets import button_lang
 from AttrNameUtils import PyAttrUtils
 import GeneralTools.pyRenameFun as pyRename
 import user_defined as _user
@@ -21,6 +22,13 @@ import pymel.core as pm
 
 __PyAttrUtils__ = PyAttrUtils()
 PY_WIDGEAT = Widgets()
+
+
+def _i18n_text(en_label):
+    """按当前界面语言返回显示文字；英文模式原样返回，中文模式取 label_zh。"""
+    if button_lang.get_language() == button_lang.LANG_ZH:
+        return BTN_CFG.get_zh_label(en_label)
+    return en_label
 
 
 class PYRenameQWidget(QtWidgets.QWidget):
@@ -42,6 +50,8 @@ class PYRenameQWidget(QtWidgets.QWidget):
         main_layout.addStretch()
 
         self.create_connections()
+        # 注册到语言开关：Options 切换中英时即时刷新本页按钮文字
+        button_lang.register(self)
         self.setFocusPolicy(QtCore.Qt.StrongFocus)
         self.setFocus()
         return container
@@ -76,7 +86,7 @@ class PYRenameQWidget(QtWidgets.QWidget):
         hash_rename_layout, self.hash_name_filed, self.hash_rename_btn = PY_WIDGEAT.create_QLineEdit_row("Hash Rename:",
                                                                                                          label_width=78)
         self.hash_name_filed.setPlaceholderText("name_###1_bind")
-        self.hash_rename_btn.setText("Apply")
+        self.hash_rename_btn.setText(_i18n_text("Apply"))
         self.hash_name_filed.setToolTip(u'name_###1_bind > name_001_bind\n(###代表Padding， 1代表Start数值，开始值也可为0）')
         layout.addLayout(hash_rename_layout)
 
@@ -93,7 +103,7 @@ class PYRenameQWidget(QtWidgets.QWidget):
         # self.prefix_field.textEdited.connect(self.add_prefix)
         form_layout.addWidget(self.prefix_field, 0, 1)
 
-        self.prefix_btn = QtWidgets.QPushButton("add Prefix")
+        self.prefix_btn = QtWidgets.QPushButton(_i18n_text("add Prefix"))
         form_layout.addWidget(self.prefix_btn, 0, 2)
 
         # Increment
@@ -104,7 +114,7 @@ class PYRenameQWidget(QtWidgets.QWidget):
         self.start_number_field.setValue(1)
         form_layout.addWidget(self.start_number_field, 1, 1)
 
-        self.inc_btn = QtWidgets.QPushButton("add Inc")
+        self.inc_btn = QtWidgets.QPushButton(_i18n_text("add Inc"))
         form_layout.addWidget(self.inc_btn, 1, 2)
 
         # Suffix
@@ -112,7 +122,7 @@ class PYRenameQWidget(QtWidgets.QWidget):
         self.suffix_field = QtWidgets.QLineEdit(_user.suffix)
         form_layout.addWidget(self.suffix_field, 2, 1)
 
-        self.suffix_btn = QtWidgets.QPushButton("add Suffix")
+        self.suffix_btn = QtWidgets.QPushButton(_i18n_text("add Suffix"))
         form_layout.addWidget(self.suffix_btn, 2, 2)
 
         # Name
@@ -120,7 +130,7 @@ class PYRenameQWidget(QtWidgets.QWidget):
         self.full_name_field = QtWidgets.QLineEdit()
         form_layout.addWidget(self.full_name_field, 3, 1)
 
-        self.rename_btn = QtWidgets.QPushButton("Rename")
+        self.rename_btn = QtWidgets.QPushButton(_i18n_text("Rename"))
         self.rename_btn.setProperty("main", True)
         form_layout.addWidget(self.rename_btn, 3, 2)
 
@@ -143,7 +153,7 @@ class PYRenameQWidget(QtWidgets.QWidget):
         self.replace_field = QtWidgets.QLineEdit()
         form_layout.addWidget(self.replace_field, 0, 3)
 
-        self.search_replace_btn = QtWidgets.QPushButton("Apply")
+        self.search_replace_btn = QtWidgets.QPushButton(_i18n_text("Apply"))
         self.search_replace_btn.setProperty("main", True)
 
         layout.addLayout(form_layout)
@@ -166,6 +176,22 @@ class PYRenameQWidget(QtWidgets.QWidget):
         self.suffix_btn.clicked.connect(partial(self._run_rename, 3))
         self.rename_btn.clicked.connect(self._rename_apply)
         self.search_replace_btn.clicked.connect(self.search_fieldReplace)
+
+    def refresh_language(self):
+        """由 button_lang 通知调用：只刷新按钮显示文字（中文取自 XML 的 label_zh）。"""
+        items = (
+            (self.hash_rename_btn, "Apply"),
+            (self.prefix_btn, "add Prefix"),
+            (self.inc_btn, "add Inc"),
+            (self.suffix_btn, "add Suffix"),
+            (self.rename_btn, "Rename"),
+            (self.search_replace_btn, "Apply"),
+        )
+        for btn, en_label in items:
+            try:
+                btn.setText(_i18n_text(en_label))
+            except Exception:
+                pass
 
     def getShortName(self, obj):
         ret = ""
@@ -411,6 +437,8 @@ class PYRenameBox(PyouPersistentWindow):
         self.create_check_scene_rename_section(scroll_layout)
         scroll_layout.addWidget(self.widget.init_ui())
         PY_WIDGEAT.create_copyrightText(main, "2023-2026")
+        # 注册到语言开关：Options 切换中英时刷新「检查场景重名」按钮
+        button_lang.register(self)
 
     def create_check_scene_rename_section(self, parent_layout):
         self.frame_button_op = PY_WIDGEAT.create_collapsible_frame(u"Check Scene Name 检查场景重名")
@@ -419,17 +447,24 @@ class PYRenameBox(PyouPersistentWindow):
         layout.addWidget(PY_WIDGEAT.create_text(u">>> Check all renamed objects in the scene\n检查场景是否存在重命名的对象"))
 
         button_layout = QtWidgets.QHBoxLayout()
-        check_scene_btn = QtWidgets.QPushButton(u"Check Scene Name 检查场景重名")
-        check_scene_btn.setProperty("main", True)
+        self.check_scene_btn = QtWidgets.QPushButton(_i18n_text("Check Scene Name"))
+        self.check_scene_btn.setProperty("main", True)
         help_btn = PY_WIDGEAT.help_button()
 
-        button_layout.addWidget(check_scene_btn, 9)
+        button_layout.addWidget(self.check_scene_btn, 9)
         button_layout.addWidget(help_btn, 1)
         layout.addLayout(button_layout)
         self.frame_button_op.addLayout(layout)
-        check_scene_btn.clicked.connect(partial(pyRename.check_scene_name))
+        self.check_scene_btn.clicked.connect(partial(pyRename.check_scene_name))
         help_btn.clicked.connect(partial(_help.HelpImage, "", "rename_Tool"))
         parent_layout.addWidget(self.frame_button_op)
+
+    def refresh_language(self):
+        """由 button_lang 通知调用：刷新「检查场景重名」按钮文字。"""
+        try:
+            self.check_scene_btn.setText(_i18n_text("Check Scene Name"))
+        except Exception:
+            pass
 
 
 def main():

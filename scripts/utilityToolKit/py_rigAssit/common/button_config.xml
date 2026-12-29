@@ -437,7 +437,7 @@ lastly select the source transform with attributes you want to duplicate and run
         </button>
         <button>
             <label>abSymMesh</label>
-            <label_zh>abSymMesh</label_zh>
+            <label_zh>镜像模型</label_zh>
             <tooltip><![CDATA[镜像模型工具]]></tooltip>
             <color><![CDATA[cld]]></color>
         </button>
@@ -449,7 +449,7 @@ lastly select the source transform with attributes you want to duplicate and run
         </button>
         <button>
             <label>QuadRemesher</label>
-            <label_zh>QuadRemesher</label_zh>
+            <label_zh>拓扑神器</label_zh>
             <tooltip><![CDATA[模型重拓扑神器]]></tooltip>
             <color><![CDATA[cld]]></color>
         </button>
@@ -531,6 +531,35 @@ lastly select the source transform with attributes you want to duplicate and run
         </button>
     </category>
 
+    <category name="rename_action">
+        <button>
+            <label>Apply</label>
+            <label_zh>应用</label_zh>
+        </button>
+        <button>
+            <label>add Prefix</label>
+            <label_zh>添加前缀</label_zh>
+        </button>
+        <button>
+            <label>add Inc</label>
+            <label_zh>添加序号</label_zh>
+        </button>
+        <button>
+            <label>add Suffix</label>
+            <label_zh>添加后缀</label_zh>
+        </button>
+        <button>
+            <label>Rename</label>
+            <label_zh>重命名</label_zh>
+            <color><![CDATA[main]]></color>
+        </button>
+        <button>
+            <label>Check Scene Name</label>
+            <label_zh>检查场景重名</label_zh>
+            <color><![CDATA[main]]></color>
+        </button>
+    </category>
+
     <!-- ============ joint_mod_layout: 权重导入导出 (json版) ============ -->
     <category name="skin_io_json">
         <button>
@@ -586,4 +615,74 @@ lastly select the source transform with attributes you want to duplicate and run
             <color><![CDATA[green]]></color>
         </button>
     </category>
+
+    <!-- ============ general_mod: 拆分 blendShape Target ============ -->
+    <category name="split_blsp_target">
+        <button>
+            <label>Create Plane</label>
+            <label_zh>创建分割平面</label_zh>
+            <color><![CDATA[main]]></color>
+        </button>
+        <button>
+            <label>Make blendshapes</label>
+            <label_zh>生成 blendShape</label_zh>
+            <color><![CDATA[main]]></color>
+        </button>
+    </category>
+
+    <!-- ============ sin_Exp: ============ -->
+    <category name="sin_exp_load">
+        <button>
+            <label>Load selection</label>
+            <label_zh>载入选择</label_zh>
+        </button>
+        <button>
+            <label>Clear</label>
+            <label_zh>清空</label_zh>
+        </button>
+    </category>
+
+    <category name="sin_exp_action">
+        <button>
+            <label>Create expression</label>
+            <label_zh>创建表达式</label_zh>
+        </button>
+        <button>
+            <label>Remove expression</label>
+            <label_zh>移除表达式</label_zh>
+        </button>
+    </category>
+
+    <!-- ============ general_mod: 导出/导入模型数据 ============ -->
+    <category name="mesh_data_io">
+        <button>
+            <label>Export Selected Mesh</label>
+            <label_zh>导出选中的模型</label_zh>
+            <color><![CDATA[main]]></color>
+        </button>
+        <button>
+            <label>Import Mesh Data</label>
+            <label_zh>导入数据生成模型</label_zh>
+            <color><![CDATA[main]]></color>
+        </button>
+    </category>
+
+    <!-- ============ joint_mod_layout: 雕刻权重按钮 ============ -->
+    <category name="sculpt_weight">
+        <button>
+            <label>Sculpting Weights</label>
+            <label_zh>雕刻权重</label_zh>
+            <tooltip><![CDATA[选中带 skinCluster 的模型、解锁要雕刻的关节后点击；
+修改生成的 sculpt_自动回算权重]]></tooltip>
+            <color><![CDATA[main]]></color>
+        </button>
+        <button>
+            <label>Exit Sculpt Mode</label>
+            <label_zh>结束雕刻</label_zh>
+            <tooltip><![CDATA[选中带 skinCluster 的模型、解锁要雕刻的关节后点击；
+修改生成的 sculpt_自动回算权重]]></tooltip>
+            <color><![CDATA[]]></color>
+        </button>
+    </category>
+
 </config>

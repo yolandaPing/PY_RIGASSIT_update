@@ -98,28 +98,18 @@ class PYBoxLimitInformation(QtWidgets.QWidget):
     def limitInformation(self, objects, attr, data, enable_flags):
         if not objects:
             return
-
         for obj in objects:
             try:
-                cmds.transformLimits(
-                    obj,
-                    **{
-                        attr: data,
-                        "e{}".format(attr): enable_flags
-                    }
-                )
+                cmds.transformLimits(obj, **{attr: data, "e{}".format(attr): enable_flags})
             except Exception as e:
                 mayaPrint.warning("{} failed: {}".format(obj, e))
 
     def apply(self, attr):
         if attr not in self.ctrl_map:
             return
-
         ui = self.ctrl_map[attr]
-
         data = [ui["min"].value(), ui["max"].value()]
         enable = [ui["min_chk"].isChecked(), ui["max_chk"].isChecked()]
-
         self.limitInformation(cmds.ls(sl=True), attr, data, enable)
 
 
@@ -294,13 +284,7 @@ class PYGeneralLayout(QtWidgets.QDialog):
         self.add_separator_btn.setText("  Add  ")
         self.attr_type_block = py_widgets.create_radiogroup(
             title="Type:",
-            items=[
-                ("Enum", 1, None),
-                ("Float ", 2, None),
-                ("Int", 3, None),
-                ("Bool", 4, None),
-                ("String", 5, None)
-            ],
+            items=[("Enum", 1, None), ("Float ", 2, None), ("Int", 3, None), ("Bool", 4, None), ("String", 5, None)],
             default_id=1
         )
         self.value_cbx = py_widgets.add_checkbox('Min/Max/Default value:')
@@ -348,15 +332,6 @@ class PYGeneralLayout(QtWidgets.QDialog):
         lay.setSpacing(6)
 
         sec0 = py_widgets.create_section(u"快速编辑")
-        # 雕刻权重：点击进入/结束雕刻模式，按钮随状态变红 / 复原
-        self._sculpt_active = None
-        sculpt_row = QtWidgets.QHBoxLayout()
-        self.sculpt_weight_btn = self._add_action_row(
-            sculpt_row, [(u"雕刻权重", self.toggle_sculpt_weight, 1, "main")])[0]
-        self.sculpt_weight_btn.setToolTip(
-            u"选中带 skinCluster 的模型、解锁要雕刻的关节后点击；\n"
-            u"修改生成的 sculpt_自动回算权重")
-        sec0.addLayout(sculpt_row)
         self._add_action_grids(sec0, [("mesh_edit", 3)])
 
         sec1 = py_widgets.create_section("Mesh Editor")
@@ -368,12 +343,13 @@ class PYGeneralLayout(QtWidgets.QDialog):
         btn_layout = QtWidgets.QHBoxLayout()
         uv_cbx = py_widgets.add_checkbox('Export UV?')
         mesh_help_btn = py_widgets.help_button()
-        self._add_action_row(btn_layout, [
-            (u'导出选中的模型',
-             lambda: self.dispatcher.execute("Export Mesh Data", uv_cbx.isChecked()), 5, "main"),
-            (u'导入数据生成模型',
-             lambda: self.dispatcher.execute("Import Mesh Data"), 5, "main"),
-        ], mesh_help_btn)
+        mesh_io_grid = GridButtons("mesh_data_io", 2)
+        mesh_io_grid.buttons["Export Selected Mesh"].clicked.connect(
+            lambda: self.dispatcher.execute("Export Mesh Data", uv_cbx.isChecked()))
+        mesh_io_grid.buttons["Import Mesh Data"].clicked.connect(
+            lambda: self.dispatcher.execute("Import Mesh Data"))
+        btn_layout.addWidget(mesh_io_grid, 1)
+        btn_layout.addWidget(mesh_help_btn)
         layout.addWidget(uv_cbx)
         layout.addLayout(btn_layout)
         frame.addLayout(layout)
@@ -445,10 +421,11 @@ class PYGeneralLayout(QtWidgets.QDialog):
         btn_layout = QtWidgets.QHBoxLayout()
         help_btn = py_widgets.help_button()
         help_btn.clicked.connect(self.show_split_help)
-        self._add_action_row(btn_layout, [
-            ("Create Plane", self.create_plane_btn_cmd, 1, "main"),
-            ("Make blendshapes", self.make_blsp_btn_cmd, 1, "main"),
-        ], help_btn)
+        split_grid = GridButtons("split_blsp_target", 2)
+        split_grid.buttons["Create Plane"].clicked.connect(self.create_plane_btn_cmd)
+        split_grid.buttons["Make blendshapes"].clicked.connect(self.make_blsp_btn_cmd)
+        btn_layout.addWidget(split_grid, 1)
+        btn_layout.addWidget(help_btn)
         main_layout.addLayout(btn_layout)
         frame.addWidget(sec0)
         return frame
@@ -482,53 +459,6 @@ class PYGeneralLayout(QtWidgets.QDialog):
         self.add_separator_btn.clicked.connect(self.create_separator)
         self.add_attr_apply_btn.clicked.connect(self.create_attr)
         self.vlock_apply_btn.clicked.connect(self.apply_attr_vis_lock)
-        # 场景里手动删掉雕刻组时，按钮也能自动复原
-        self._sculpt_timer = QtCore.QTimer(self)
-        self._sculpt_timer.timeout.connect(self._sync_sculpt_btn)
-        self._sculpt_timer.start(1500)
-
-    # ------------------------------------------------------------ 雕刻权重
-    @staticmethod
-    def _sculpt_core():
-        u"""延迟加载雕刻核心，核心文件缺失时也不会拖垮整个 General Dialog。"""
-        try:
-            root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-        except NameError:
-            return None
-        core_dir = os.path.join(root, "other_scripts").replace("\\", "/")
-        if core_dir not in sys.path:
-            sys.path.insert(0, core_dir)
-        try:
-            import JointEdit.sculpt_weight_core as sculpt_weight_core
-        except ImportError as exc:
-            mayaPrint.warning(u"[雕刻权重] 找不到 sculpt_weight_core.py (%s): %s" % (core_dir, exc))
-            return None
-        return sculpt_weight_core
-
-    def _set_sculpt_btn_state(self, active):
-        active = bool(active)
-        if active == self._sculpt_active:
-            return
-        self._sculpt_active = active
-        self.sculpt_weight_btn.setText(u"结束雕刻模式" if active else u"雕刻权重")
-        self.sculpt_weight_btn.setStyleSheet(
-            u"QPushButton{background-color:#C0392B; color:#FFFFFF;"
-            u" font-weight:bold; border:1px solid #D8503F;}" if active else u"")
-
-    def _sync_sculpt_btn(self):
-        core = sys.modules.get("sculpt_weight_core")
-        if core is not None:
-            self._set_sculpt_btn_state(core.is_active())
-
-    def toggle_sculpt_weight(self):
-        core = self._sculpt_core()
-        if core is None:
-            return
-        ok, active, msg = core.toggle()
-        if not ok:
-            mayaPrint.warning(msg)
-        mayaPrint.log(u"[雕刻权重] " + msg)
-        self._set_sculpt_btn_state(active)
 
     def _on_general_tab_block_toggled(self, btn_id):
         pages = ((1, self.attribute_page), (2, self.page_widget))
